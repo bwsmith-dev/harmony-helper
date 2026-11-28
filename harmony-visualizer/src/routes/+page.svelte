@@ -11,10 +11,10 @@
 
   {#each [
     {
-      notes : []
+      chord : []
     },
     {
-      notes : [
+      chord : [
         {
           inner : note.NaiveNote.A,
           modifier : note.Modifier.Neutral,
@@ -33,7 +33,7 @@
       ]
     },
     {
-      notes : [
+      chord : [
         {
           inner : note.NaiveNote.C,
           modifier : note.Modifier.Neutral,
@@ -52,7 +52,7 @@
       ]
     },
     {
-      notes : [
+      chord : [
         {
           inner : note.NaiveNote.G,
           modifier : note.Modifier.Neutral,
