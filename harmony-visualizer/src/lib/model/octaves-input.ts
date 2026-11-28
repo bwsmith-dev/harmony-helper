@@ -2,6 +2,6 @@ import { Note } from "tonal";
 
 export namespace octaves {
   export interface OctaveInput {
-    chord : any
+    chord : string | null
   };
 }

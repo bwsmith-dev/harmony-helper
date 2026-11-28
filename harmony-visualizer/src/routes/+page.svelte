@@ -1,7 +1,8 @@
 <script lang="ts">
     import Dataloader from "#lib/component/dataloader.svelte";
     import Octaves from "#lib/component/octaves.svelte";
-    import { note } from "#lib/model/note.ts";
+
+
 
   
 </script>
