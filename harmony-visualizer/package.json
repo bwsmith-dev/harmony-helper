@@ -13,7 +13,8 @@
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"test": "vitest run"
 	},
 	"devDependencies": {
 		"@skeletonlabs/skeleton": "^5.0.6",
@@ -26,9 +27,14 @@
 		"svelte-check": "^4.7.8",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^6.0.3",
-		"vite": "^8.3.8"
+		"vite": "^8.3.8",
+		"vitest": "^5.1.2"
 	},
 	"dependencies": {
-		"tonal": "^6.18.0"
+		"@humanspeak/svelte-markdown": "^2.3.0",
+		"marked": "^18.3.0",
+		"smplr": "^1.2.1",
+		"tonal": "^6.18.0",
+		"webmidi": "^3.3.1"
 	}
 }

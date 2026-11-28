@@ -1,5 +1,5 @@
 <script lang="ts">
-	import './layout.css';
+	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 
@@ -7,6 +7,7 @@
 </script>
 
 <svelte:head>
+	<title>Harmony Helper</title>
 	<link rel="icon" href={favicon} />
 </svelte:head>
 

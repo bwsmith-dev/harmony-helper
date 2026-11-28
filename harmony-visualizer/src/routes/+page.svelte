@@ -1,36 +1,30 @@
 <script lang="ts">
-    import Dataloader from "#lib/component/dataloader.svelte";
-    import Octaves from "#lib/component/octaves.svelte";
+	import TopBar from '#lib/components/TopBar.svelte';
+	import WorksheetView from '#lib/components/WorksheetView.svelte';
+	import { midiStore } from '#lib/engine/midi.svelte.ts';
+	import { worksheetStore } from '#lib/engine/worksheet.svelte.ts';
 
+	$effect(() => {
+		void midiStore.init();
 
+		const handleBeforeUnload = () => {
+			worksheetStore.stopTutor();
+			midiStore.dispose();
+		};
 
-  
+		window.addEventListener('beforeunload', handleBeforeUnload);
+
+		return () => {
+			window.removeEventListener('beforeunload', handleBeforeUnload);
+			worksheetStore.stopTutor();
+			midiStore.dispose();
+		};
+	});
 </script>
 
-<div class="flex flex-col p-4 gap-3 bg-amber-950 rounded-sm">
-  <Dataloader />
-
-  <h1>note shower</h1>
-
-  {#each [
-    {
-      chord : null
-    },
-    {
-      chord : "G"
-    },
-    {
-      chord : "B7"
-    },
-    {
-      chord : "Gsus"
-    },
-  ] as v}
-    <Octaves input={v} />
-  {/each }
-
-  <h1>Welcome to SvelteKit</h1>
-  <p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<div class="min-h-screen flex flex-col">
+	<TopBar />
+	<div class="flex-1">
+		<WorksheetView markdown={worksheetStore.markdownSource} />
+	</div>
 </div>
-
-
