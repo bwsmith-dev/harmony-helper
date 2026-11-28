@@ -1,14 +1,15 @@
 <script lang="ts">
-    import Dataloader from "#lib/component/dataloader.svelte";
-    import Octaves from "#lib/component/octaves.svelte";
+  import Dataloader from "#lib/component/dataloader.svelte";
+  import Octaves from "#lib/component/octaves.svelte";
+    import { parser } from "#lib/parser/parser.ts";
 
-
-
-  
+  const internal_parser : parser.HarmonyParser = new parser.MockHarmonyParser();
+  let intake = $state("needs replacing with sample markdown");
+  let parsed = $derived(internal_parser.parse(intake));
 </script>
 
-<div class="flex flex-col p-4 gap-3 bg-amber-950 rounded-sm">
-  <Dataloader />
+<div class="flex flex-col p-4 gap-4 bg-primary-contrast-500 rounded-sm">
+  <Dataloader />  
 
   <h1>note shower</h1>
 
@@ -29,8 +30,7 @@
     <Octaves input={v} />
   {/each }
 
-  <h1>Welcome to SvelteKit</h1>
-  <p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+  <p>...yeah</p>
 </div>
 
 

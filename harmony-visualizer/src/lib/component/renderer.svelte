@@ -1,0 +1,1 @@
+<!-- This component transforms the token set into components for each token. -->
