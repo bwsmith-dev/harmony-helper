@@ -6,59 +6,23 @@
   
 </script>
 
-<div class="p-4 bg-amber-950 rounded-sm">
+<div class="flex flex-col p-4 gap-3 bg-amber-950 rounded-sm">
   <Dataloader />
+
+  <h1>note shower</h1>
 
   {#each [
     {
-      chord : []
+      chord : null
     },
     {
-      chord : [
-        {
-          inner : note.NaiveNote.A,
-          modifier : note.Modifier.Neutral,
-          octave : 0
-        },
-        {
-          inner : note.NaiveNote.C,
-          modifier : note.Modifier.Neutral,
-          octave : 0
-        },
-        {
-          inner : note.NaiveNote.D,
-          modifier : note.Modifier.Neutral,
-          octave : 0
-        }
-      ]
+      chord : "G"
     },
     {
-      chord : [
-        {
-          inner : note.NaiveNote.C,
-          modifier : note.Modifier.Neutral,
-          octave : 0
-        },
-        {
-          inner : note.NaiveNote.G,
-          modifier : note.Modifier.Neutral,
-          octave : 0
-        },
-        {
-          inner : note.NaiveNote.D,
-          modifier : note.Modifier.Neutral,
-          octave : 0
-        }
-      ]
+      chord : "B7"
     },
     {
-      chord : [
-        {
-          inner : note.NaiveNote.G,
-          modifier : note.Modifier.Neutral,
-          octave : 0
-        },
-      ]
+      chord : "Gsus"
     },
   ] as v}
     <Octaves input={v} />
