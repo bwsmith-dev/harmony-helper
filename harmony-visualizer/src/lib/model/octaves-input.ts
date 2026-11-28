@@ -1,7 +1,7 @@
-import { note } from "./note";
+import { Note } from "tonal";
 
 export namespace octaves {
   export interface OctaveInput {
-    notes : note.Note[]
+    chord : any
   };
 }

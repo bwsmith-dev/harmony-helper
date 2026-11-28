@@ -2,7 +2,7 @@
 # yarn lockfile v1
 
 
-"@emnapi/core@^1.11.3", "@emnapi/core@^1.7.1 || ^2.0.0-alpha.3":
+"@emnapi/core@^1.11.3":
   version "1.11.3"
   resolved "https://registry.npmjs.org/@emnapi/core/-/core-1.11.3.tgz"
   integrity sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==
@@ -10,14 +10,14 @@
     "@emnapi/wasi-threads" "1.2.3"
     tslib "^2.4.0"
 
-"@emnapi/runtime@^1.11.3", "@emnapi/runtime@^1.7.1 || ^2.0.0-alpha.3":
+"@emnapi/runtime@^1.11.3":
   version "1.11.3"
   resolved "https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.11.3.tgz"
   integrity sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==
   dependencies:
     tslib "^2.4.0"
 
-"@emnapi/wasi-threads@^1.2.3", "@emnapi/wasi-threads@1.2.3":
+"@emnapi/wasi-threads@1.2.3", "@emnapi/wasi-threads@^1.2.3":
   version "1.2.3"
   resolved "https://registry.npmjs.org/@emnapi/wasi-threads/-/wasi-threads-1.2.3.tgz"
   integrity sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g==
@@ -44,7 +44,7 @@
   resolved "https://registry.npmjs.org/@floating-ui/utils/-/utils-0.2.12.tgz"
   integrity sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==
 
-"@internationalized/date@>=3.0.0", "@internationalized/date@3.12.4":
+"@internationalized/date@3.12.4":
   version "3.12.4"
   resolved "https://registry.npmjs.org/@internationalized/date/-/date-3.12.4.tgz"
   integrity sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ==
@@ -86,11 +86,13 @@
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
 "@napi-rs/wasm-runtime@^1.2.2":
-  version "1.2.2"
+  version "1.2.7"
+  resolved "https://registry.yarnpkg.com/@napi-rs/wasm-runtime/-/wasm-runtime-1.2.7.tgz#8af2f08d9c9ef4fbbee90060dc6b5c1ca19e4739"
+  integrity sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==
   dependencies:
     "@tybys/wasm-util" "^0.10.3"
 
-"@oxc-project/types@=0.160.0":
+"@oxc-project/types@0.160.0", "@oxc-project/types@=0.160.0":
   version "0.160.0"
   resolved "https://registry.npmjs.org/@oxc-project/types/-/types-0.160.0.tgz"
   integrity sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==
@@ -100,10 +102,87 @@
   resolved "https://registry.npmjs.org/@polka/url/-/url-1.0.0-next.29.tgz"
   integrity sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==
 
+"@rolldown/binding-android-arm-eabi@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.3.4.tgz#227655b3d59f3ca5107bf3b2973c8d86d461c1e3"
+  integrity sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg==
+
+"@rolldown/binding-android-arm64@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-android-arm64/-/binding-android-arm64-1.3.4.tgz#868cff086aa4390b7599f917be3db099e298fba9"
+  integrity sha512-5lifIO+b/prcM9sx/bkPN4w6UEToEfQ3gjhx0+0neuL+dkYskI792CfAq03T51jc8JFcaYXs2hi3l8RjiH/VWQ==
+
+"@rolldown/binding-darwin-arm64@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.3.4.tgz#9759113d9e7d7c1067cd6d98acda6f271360c3ea"
+  integrity sha512-RCgxTI4AJQxhVF//BI3ImQOsXTHrF4Eg+f99jBy8WoETA2kSEGFxpnrVmW0leQq/2aBR4R5AC6csmy3rc66e3Q==
+
+"@rolldown/binding-darwin-x64@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.3.4.tgz#44f4c4424c6323e19779bdb61f275232039906dc"
+  integrity sha512-zNPJVVPUaDEj+L0lImoK3rFv2b+Z5gNijI6DWu/fcD3/1TfmRXKb9ZyxbSN+2AhlctqjbNzUvCsMa+EBhnEM4Q==
+
+"@rolldown/binding-freebsd-x64@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.3.4.tgz#ebc226ad879d92e05e52813977cfe87a5d9386b6"
+  integrity sha512-upP6g7ZIRy5by1RDQ/EphHIdJ5xK0eUD7sUgfZFWJ49s4XdbYsIvIlAPtrFpayR70Hhf9J22lb4Pm8/9FhrZmg==
+
+"@rolldown/binding-linux-arm-gnueabihf@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.3.4.tgz#44b597973f34294e33695c40003e80b7add2ec4f"
+  integrity sha512-SAX5C5+poMLCxu8dkPF6h5yst40rkzs+9Y3cbPn2OFSydmHjAEprrGi64zGgnYyPIVZfdGUFqJ2fJbfbnHI+mA==
+
+"@rolldown/binding-linux-arm64-gnu@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.3.4.tgz#64c03e27dfef282371fdd6ceda3f8810c8a31358"
+  integrity sha512-nwHqdlRZS6GWBef3dG5/pMY6RNTBBUjj7s0Da+m6xsFpe7jx6IC46SLZcCu8f46JOfCovZmwnrz51EzGE+7Fyw==
+
+"@rolldown/binding-linux-arm64-musl@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.3.4.tgz#5b3984ae3f164e5ffcfca4dca9d298ac8b0dea8f"
+  integrity sha512-Gr78X2ur/AgLCkmZgHffk/FerIX8S5zb/eII4bCcvJo0ANzeXhTShahdNbpnY6bpiszIAgIfiuKS9ziziWsamw==
+
+"@rolldown/binding-linux-ppc64-gnu@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.3.4.tgz#59cbf1cc84f510ef447dc83d19426ca2788be1a0"
+  integrity sha512-o9Wcn8nWrsQasaBRYM4d//FwhlBsTJYWkPVlhlt6FwzpwEoovY4IopRZjk5Fq3+ntRuSDORJjF/nA8sFeF2q6w==
+
+"@rolldown/binding-linux-s390x-gnu@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.3.4.tgz#33c3f57da3c624b44f08d6140483458d661a9b58"
+  integrity sha512-UDWu4jkVcx2kiBKm3Ec//4lVCbeTWj8gmJ9SyLWCdLWtTlyq7fQVeVV/14nXvRtSLErvJ2+yA/Ux5taS31Y17Q==
+
 "@rolldown/binding-linux-x64-gnu@1.3.4":
   version "1.3.4"
   resolved "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.3.4.tgz"
   integrity sha512-W9mGtTa0w4fWh8RLMNPyaEhhcuqUfO07Q4I1bBc4PDMNg7gQSw0yPQNQ3D0qwbkXwxbyL4YrIzc8n6k1vuFExQ==
+
+"@rolldown/binding-linux-x64-musl@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.3.4.tgz#fd111c5150ccb10aaa63f7e423f967c9eebc4fe7"
+  integrity sha512-8B+ofyQZ7/aCmkqnyMonPr5zKLqMVNczhRGFNtdIuItiwNn8iQWJawMq2E58r7bxD1XEbtRRsULY/eCWwZQ01Q==
+
+"@rolldown/binding-openharmony-arm64@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.3.4.tgz#1759a77b636b4e23fc6b6cb72485c2341a5cb7a8"
+  integrity sha512-TlD0FSZaC7o2B4NCe9V5N11ugTnhzTM9ksj4sgRLvrKosDzjEkvlsTX3ehkw4ZlPv8AADimZZTvJGEa16pfXug==
+
+"@rolldown/binding-wasm32-wasi@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-wasm32-wasi/-/binding-wasm32-wasi-1.3.4.tgz#576523253da870531b0cf7bac3d4654fc75fedd1"
+  integrity sha512-jwO8P3o53ygo7b5061B7BeaJ1BGv3BKZ6jroFdw/01qWry7Z+qNBlDvulzbTle5s/A0Fc1FRgsTxrke9DvsSbA==
+  dependencies:
+    "@oxc-project/types" "0.160.0"
+
+"@rolldown/binding-win32-arm64-msvc@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.3.4.tgz#b2c9517485b6f8d42010f840280fad488d022286"
+  integrity sha512-8adGMrNtrdzi2WD1ozhYapER59gD8Q/DV6SCKJlyG2HqULPdeQUBvMa33lTsiEYwIqTZUaIU2MmvPp5f1wbtXA==
+
+"@rolldown/binding-win32-x64-msvc@1.3.4":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.3.4.tgz#0e25d2c8775538433f11cc6641404821564ed111"
+  integrity sha512-rIMjtESdXJCIoOiUTroQ1Y1rjVDZkuUVRUxs3APX2vNv175D7TDWvzdELiIhzGq9cUNUFat+co+PTmPHPqSREg==
 
 "@rolldown/pluginutils@^1.0.0", "@rolldown/pluginutils@^1.0.1":
   version "1.1.1"
@@ -173,7 +252,7 @@
   resolved "https://registry.npmjs.org/@sveltejs/adapter-auto/-/adapter-auto-8.0.1.tgz"
   integrity sha512-JXpRDJy/HxzhZsGS68C/SZ8BlndsfcGf/0X73WB05DAQJMR4Vi6k0hBYT+ZPgPxU4L0+G+irAHPN05YNCCGszA==
 
-"@sveltejs/kit@^3.0.0-next.0", "@sveltejs/kit@^3.2.0":
+"@sveltejs/kit@^3.2.0":
   version "3.4.1"
   resolved "https://registry.npmjs.org/@sveltejs/kit/-/kit-3.4.1.tgz"
   integrity sha512-AQwy6NVRJYPuMJdz27jehqD8o2u1wn3nyMV0+RqiZuLNSHqVkihfoHcjzI2295CUiAVJL8I1mK1bJxTWtTX1kg==
@@ -193,7 +272,7 @@
   resolved "https://registry.npmjs.org/@sveltejs/load-config/-/load-config-0.2.3.tgz"
   integrity sha512-VT3qmUb8pRV2QrZjd8iAmtg8lf4W0TIjZbvXtz5MKei/q96teWZgGJyyidJzOjzZzvdq616eSRVeMYIQChUTAQ==
 
-"@sveltejs/vite-plugin-svelte@^7.0.0", "@sveltejs/vite-plugin-svelte@^7.3.1":
+"@sveltejs/vite-plugin-svelte@^7.3.1":
   version "7.3.2"
   resolved "https://registry.npmjs.org/@sveltejs/vite-plugin-svelte/-/vite-plugin-svelte-7.3.2.tgz"
   integrity sha512-86J4nBLeTqYYIx/paBIRqYJMFYlpTS2sepUdQ6tUyU1jxqRV72ejOrIV2wsqlOsKlkM+h0G1SgwoHI30N+n9CA==
@@ -220,10 +299,50 @@
     source-map-js "^1.2.1"
     tailwindcss "4.3.5"
 
+"@tailwindcss/oxide-android-arm64@4.3.5":
+  version "4.3.5"
+  resolved "https://registry.yarnpkg.com/@tailwindcss/oxide-android-arm64/-/oxide-android-arm64-4.3.5.tgz#e8119811fae279d5126728defd70f565a525fbcf"
+  integrity sha512-Se0z5xMqcSQanJD1IYmO0cGpK3iv0fp3ZsIT7xRJZ1Da5PghvNoc46zz4jIQn+aan3dV9T8AermFNN9QPmsh0Q==
+
+"@tailwindcss/oxide-darwin-arm64@4.3.5":
+  version "4.3.5"
+  resolved "https://registry.yarnpkg.com/@tailwindcss/oxide-darwin-arm64/-/oxide-darwin-arm64-4.3.5.tgz#486b639c67b586cdb84c42c1df12f521f31e2f17"
+  integrity sha512-UPrgTDuUbvmqGMZuCnmI3FKee/tYKzKdp00/kuB4oSGB213VYg8QTdF7lVhnPoBXq/mIfJ+ILoBFqNOboWcMwQ==
+
+"@tailwindcss/oxide-darwin-x64@4.3.5":
+  version "4.3.5"
+  resolved "https://registry.yarnpkg.com/@tailwindcss/oxide-darwin-x64/-/oxide-darwin-x64-4.3.5.tgz#e17ecaf5da687f5794c8f81a9b45312422c66197"
+  integrity sha512-E+p7HEtjI0b8D7kbbWxH067cGui6d4c79COGko9fAPVE3rwc1E7ld2HFCbaG86AOGWS5VKQYqZOaf38ya4uxTQ==
+
+"@tailwindcss/oxide-freebsd-x64@4.3.5":
+  version "4.3.5"
+  resolved "https://registry.yarnpkg.com/@tailwindcss/oxide-freebsd-x64/-/oxide-freebsd-x64-4.3.5.tgz#e33fd1ed9a5271f8eee2762123ab4e3175dbaa23"
+  integrity sha512-yWEWcWyAG7rWOcTpJTjdhQ3pcaFY2h+0bqTRfgU3G2fz87ZU3AKdvdZKhslD+kyHnjBUWKvNdRYwIYC5dI1tIg==
+
+"@tailwindcss/oxide-linux-arm-gnueabihf@4.3.5":
+  version "4.3.5"
+  resolved "https://registry.yarnpkg.com/@tailwindcss/oxide-linux-arm-gnueabihf/-/oxide-linux-arm-gnueabihf-4.3.5.tgz#1db371d60a6a8b6015fc9be0a38762ece7f38049"
+  integrity sha512-WmeVjtJhZlr+smpqcdR2kQkkn6arHIJnUIBxTO2EJcTLGY1ecVXNo2hbSn8xc0IH2aEtys936iMWKGyj0GaKnA==
+
+"@tailwindcss/oxide-linux-arm64-gnu@4.3.5":
+  version "4.3.5"
+  resolved "https://registry.yarnpkg.com/@tailwindcss/oxide-linux-arm64-gnu/-/oxide-linux-arm64-gnu-4.3.5.tgz#05a6de1147c52a8ee1da5352ea92b0c0280c809b"
+  integrity sha512-DTCSyucc6ShMp1QMqV5R94Z7xlgNgUzkGmFF1rL5HH2Qjy4eSmEqy+YLGkqqYvWa4sILtgrBt1JjRKbneQtiFQ==
+
+"@tailwindcss/oxide-linux-arm64-musl@4.3.5":
+  version "4.3.5"
+  resolved "https://registry.yarnpkg.com/@tailwindcss/oxide-linux-arm64-musl/-/oxide-linux-arm64-musl-4.3.5.tgz#f3e16df552c601ea83ac4eb88c12cd958f4d4a3c"
+  integrity sha512-H9lsvO4x9E4nE4Hi8h7NHHw0O/kcVSu+iOyFHNGdYzazGgDjFHZbE6S3hQ8kMcbNXSBlMdNi67LV5EVqtpaJtw==
+
 "@tailwindcss/oxide-linux-x64-gnu@4.3.5":
   version "4.3.5"
   resolved "https://registry.npmjs.org/@tailwindcss/oxide-linux-x64-gnu/-/oxide-linux-x64-gnu-4.3.5.tgz"
   integrity sha512-4uxQvtBvPuIdl13WfUBj9xMZHH14PtHZ8OZdtLmdyDtG66sCa1t599NZT+jagkUzRtWhuul1qRZQ1nAJscXN5g==
+
+"@tailwindcss/oxide-linux-x64-musl@4.3.5":
+  version "4.3.5"
+  resolved "https://registry.yarnpkg.com/@tailwindcss/oxide-linux-x64-musl/-/oxide-linux-x64-musl-4.3.5.tgz#b081516b29f3d7e0281ac3a1cba69ba40c8b2658"
+  integrity sha512-0JQAzs7jwbA7O6+z/adU+Jk3AXwsu3npAhtr5escXS7TqEqWcaDV7qHuI+0Vy/KQRuVGnLQREcSJWYauyV3oqg==
 
 "@tailwindcss/oxide-wasm32-wasi@4.3.5":
   version "4.3.5"
@@ -236,6 +355,16 @@
     "@napi-rs/wasm-runtime" "^1.2.2"
     "@tybys/wasm-util" "^0.10.3"
     tslib "^2.8.1"
+
+"@tailwindcss/oxide-win32-arm64-msvc@4.3.5":
+  version "4.3.5"
+  resolved "https://registry.yarnpkg.com/@tailwindcss/oxide-win32-arm64-msvc/-/oxide-win32-arm64-msvc-4.3.5.tgz#1134f8b2f39b894bc986b4ac51659a047c974f99"
+  integrity sha512-9o8jgthi+QE5eandnboiJT64VQfnIArfZzSTdgbhEK5aafdiu2jTW9Honi/mwYHxBZuH1vAC57IFyrh+0iK5Gg==
+
+"@tailwindcss/oxide-win32-x64-msvc@4.3.5":
+  version "4.3.5"
+  resolved "https://registry.yarnpkg.com/@tailwindcss/oxide-win32-x64-msvc/-/oxide-win32-x64-msvc-4.3.5.tgz#16d288cfb66d7a7c8db17361018a6bf8541ba032"
+  integrity sha512-XiKFfIy1RWe7qK4WqByxNW7Oz1/nkOy8o/BWhHminyV1PmpUd8Eedj5v2A8h2kpqeVlz6xRnwk9Fr/ZXNLcZfg==
 
 "@tailwindcss/oxide@4.3.5":
   version "4.3.5"
@@ -264,8 +393,280 @@
     "@tailwindcss/oxide" "4.3.5"
     tailwindcss "4.3.5"
 
+"@tonaljs/abc-notation@4.9.7":
+  version "4.9.7"
+  resolved "https://registry.yarnpkg.com/@tonaljs/abc-notation/-/abc-notation-4.9.7.tgz#92da32de627cf8e92c7baa93b4360048bcb01b5a"
+  integrity sha512-oUS4J6kCE7tri1Ucv+xTGfai3QhvlAV2Vy/l52YVVXRFOeZdCo2MXgM3cd1v65wTI3UeFPtx0TiDbAuDNSZg7A==
+  dependencies:
+    "@tonaljs/pitch-distance" "5.1.3"
+    "@tonaljs/pitch-note" "6.2.1"
+
+"@tonaljs/array@4.8.9":
+  version "4.8.9"
+  resolved "https://registry.yarnpkg.com/@tonaljs/array/-/array-4.8.9.tgz#024ac4325ed46bdc409d71649dc4a0b805dd15b4"
+  integrity sha512-ITZQ0tuN2ca1CkwfBGZfHtPeWG8MDNpGFGURY1EUPsvl4Kc8AJJVn+vBj9JntVCSGY6p830RROe6lNG9EucOuA==
+  dependencies:
+    "@tonaljs/pitch-note" "6.2.1"
+
+"@tonaljs/chart@1.1.1":
+  version "1.1.1"
+  resolved "https://registry.yarnpkg.com/@tonaljs/chart/-/chart-1.1.1.tgz#745541205a8c04fb05fad0ae47bc47a4b3fb1711"
+  integrity sha512-9nXPoNhlIsdq+C1hX5t2H8KUfFwm77BfXmXH2viHqRkJselPmMj2iO0fuFmlYu2E4zf6jPt3t12qHTAXYTpbbA==
+  dependencies:
+    "@tonaljs/chord" "6.8.0"
+    "@tonaljs/time" "1.0.0"
+
+"@tonaljs/chord-detect@4.11.2":
+  version "4.11.2"
+  resolved "https://registry.yarnpkg.com/@tonaljs/chord-detect/-/chord-detect-4.11.2.tgz#9ddd7d47a2a1b8ef355a7f595eb3073598e6f1fa"
+  integrity sha512-4peW4x91q4klzbc5VY/0FYa32kKowIlLzcEAPP6hc28WE1JejllBONG8Wtm+Zr9PmzwvODP3XQOgnT16uiL0fQ==
+  dependencies:
+    "@tonaljs/chord-type" "5.4.2"
+    "@tonaljs/pcset" "4.10.8"
+    "@tonaljs/pitch-distance" "5.1.3"
+    "@tonaljs/pitch-interval" "6.4.1"
+    "@tonaljs/pitch-note" "6.2.1"
+
+"@tonaljs/chord-type@5.4.2":
+  version "5.4.2"
+  resolved "https://registry.yarnpkg.com/@tonaljs/chord-type/-/chord-type-5.4.2.tgz#4fe87d671c6db3dbbcd37d78aec062decce4650b"
+  integrity sha512-7DpsWpS6EXzk1pHwtMISGbh58lcdPaVr9fra/SR75/xaMYZZ2PMkJwMxDg1zyrL5DPMNeAftu83GkWI3U7iPkw==
+  dependencies:
+    "@tonaljs/pcset" "4.10.8"
+    "@tonaljs/pitch-interval" "6.4.1"
+
+"@tonaljs/chord@6.8.0":
+  version "6.8.0"
+  resolved "https://registry.yarnpkg.com/@tonaljs/chord/-/chord-6.8.0.tgz#a91bb7e2a53a2a7056b36a7a360873cac438d187"
+  integrity sha512-mTAMqvEz9kNZZlZr2sC0mPzK351kynMcyYGRXm7xSy6IYX6Wh7aY89noXgXuP6Nah6TJBfFaUrbtv4icVsQvVg==
+  dependencies:
+    "@tonaljs/chord-detect" "4.11.2"
+    "@tonaljs/chord-type" "5.4.2"
+    "@tonaljs/collection" "4.9.3"
+    "@tonaljs/interval" "^5.2.0"
+    "@tonaljs/pcset" "4.10.8"
+    "@tonaljs/pitch-distance" "5.1.3"
+    "@tonaljs/pitch-note" "6.2.1"
+    "@tonaljs/scale-type" "4.10.2"
+
+"@tonaljs/collection@4.9.3":
+  version "4.9.3"
+  resolved "https://registry.yarnpkg.com/@tonaljs/collection/-/collection-4.9.3.tgz#d54ddc1f902b659f12d7b58f08a1243e812d144c"
+  integrity sha512-3CMoy41qlW37+iem7RbCHugiTv2nTkCVTt1xoZ/gYi9pkhLhdr2RlchGqly7njAXFfh7b/Wh8TCOs0TwedpbdA==
+
+"@tonaljs/core@5.1.1":
+  version "5.1.1"
+  resolved "https://registry.yarnpkg.com/@tonaljs/core/-/core-5.1.1.tgz#967a8a751ad4c633d35dad47ffd93c779a2c540c"
+  integrity sha512-F2GeZx+jc84mszA30iNwh7DNNWYiUYl8hmNBBY3r0WbxZyUhnfub5s3JVq22qlTN1FHWID5Mr/R0G3S5+JxbuQ==
+  dependencies:
+    "@tonaljs/pitch" "5.0.4"
+    "@tonaljs/pitch-distance" "5.1.3"
+    "@tonaljs/pitch-interval" "6.4.1"
+    "@tonaljs/pitch-note" "6.2.1"
+
+"@tonaljs/duration-value@4.9.2":
+  version "4.9.2"
+  resolved "https://registry.yarnpkg.com/@tonaljs/duration-value/-/duration-value-4.9.2.tgz#9697efb03675baabbd154e58d1280e89c8406533"
+  integrity sha512-tE2nNWLWr3QTuYMb1PtY6aRjHkuGKOcgRw//0R0KEoxGtowppDx1w6bgFq7beKBdo657LakJ/TrBAUne8U55CA==
+
+"@tonaljs/interval@5.2.0", "@tonaljs/interval@^5.2.0":
+  version "5.2.0"
+  resolved "https://registry.yarnpkg.com/@tonaljs/interval/-/interval-5.2.0.tgz#6af6c61eefa65f181ac182ad0de7af820fa640c5"
+  integrity sha512-RMpAgVxmXbOAlctEZl2Nzm3f9oafWCSdUnWyR5mZpaaizjlZ0g6AiO2AxcC5GDRkHGbsKIvM402JfTtnd+ilAA==
+  dependencies:
+    "@tonaljs/pitch" "^5.0.3"
+    "@tonaljs/pitch-distance" "^5.1.1"
+    "@tonaljs/pitch-interval" "^6.3.0"
+
+"@tonaljs/key@4.14.0":
+  version "4.14.0"
+  resolved "https://registry.yarnpkg.com/@tonaljs/key/-/key-4.14.0.tgz#d9f4d19f4881e6aea0709d187082ea527d71023e"
+  integrity sha512-U+GKWB2k+UBtZECMBOtNQCEExY8xyT8FhdFtzY9JStY6xBLaUG/sv6aM0jtrKvirgcvsFWCC0WzZFaD2feU/uA==
+  dependencies:
+    "@tonaljs/chord" "6.8.0"
+    "@tonaljs/note" "4.14.0"
+    "@tonaljs/pitch-distance" "5.1.3"
+    "@tonaljs/pitch-interval" "6.4.1"
+    "@tonaljs/pitch-note" "6.2.1"
+    "@tonaljs/progression" "4.11.9"
+    "@tonaljs/roman-numeral" "4.10.3"
+    "@tonaljs/scale-type" "4.10.2"
+
+"@tonaljs/midi@4.11.2":
+  version "4.11.2"
+  resolved "https://registry.yarnpkg.com/@tonaljs/midi/-/midi-4.11.2.tgz#b800bf39331af954962e40c634722f6fe97fb87a"
+  integrity sha512-wvc4cCLq6tBjqyb5z6OW2vfRKZiEb8C5N0uBIgqjOfJBGjwzMTdm/n/5W+LMj2zAVl714qV52BXv6FdboOx2CQ==
+  dependencies:
+    "@tonaljs/pitch-note" "6.2.1"
+
+"@tonaljs/mode@4.9.10":
+  version "4.9.10"
+  resolved "https://registry.yarnpkg.com/@tonaljs/mode/-/mode-4.9.10.tgz#976f9f2cdeee4879c450db8d1564f6e7b05c66f1"
+  integrity sha512-5hG5Hq3cG6x3nixPDaKc5jSt0o30Ex+sRvfx3Tc8UvTbtBWfbeciV0n7PuPfE4khM46npzUYHrjpl5LIlYO6og==
+  dependencies:
+    "@tonaljs/collection" "4.9.3"
+    "@tonaljs/interval" "5.2.0"
+    "@tonaljs/pcset" "4.10.8"
+    "@tonaljs/pitch-distance" "5.1.3"
+    "@tonaljs/pitch-note" "6.2.1"
+    "@tonaljs/scale-type" "4.10.2"
+
+"@tonaljs/note@4.14.0":
+  version "4.14.0"
+  resolved "https://registry.yarnpkg.com/@tonaljs/note/-/note-4.14.0.tgz#90fc004a584ab9d33bf59a2c97ff99bd2f48a2e2"
+  integrity sha512-292sw0DQnyDTHZ7uzDwUj4pfCklK2SrR4EeLJvSvL5yXEcMYHnQeltx1XS6iqi7I9HaMwJUW7/zgxkVtgXoeJA==
+  dependencies:
+    "@tonaljs/midi" "4.11.2"
+    "@tonaljs/pitch" "5.0.4"
+    "@tonaljs/pitch-distance" "5.1.3"
+    "@tonaljs/pitch-interval" "6.4.1"
+    "@tonaljs/pitch-note" "6.2.1"
+
+"@tonaljs/pattern@1.0.0":
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/@tonaljs/pattern/-/pattern-1.0.0.tgz#ec224d9c437947eb8197e245283c1a0482597199"
+  integrity sha512-HlJGmbufn2PUWRsUbNopcvTi+pdTNIr2lJL/99eYFLqPNqjWjSbY3jomze9XUWg4+j1N07RFTNUu3+14h4fw2g==
+
+"@tonaljs/pcset@4.10.8":
+  version "4.10.8"
+  resolved "https://registry.yarnpkg.com/@tonaljs/pcset/-/pcset-4.10.8.tgz#65de801023f606131929ca0ff8209a474162a335"
+  integrity sha512-yKUfvXaTISAFKq4Iq/35zOJlEAgspg0cmLzCNkXkJuxbS7lLETUupVg8pSHs+yM6xMiUzSzlbIbJgstZHT8KDw==
+  dependencies:
+    "@tonaljs/collection" "4.9.3"
+    "@tonaljs/pitch" "5.0.4"
+    "@tonaljs/pitch-distance" "5.1.3"
+    "@tonaljs/pitch-interval" "6.4.1"
+    "@tonaljs/pitch-note" "6.2.1"
+
+"@tonaljs/pitch-distance@5.1.3", "@tonaljs/pitch-distance@^5.1.1":
+  version "5.1.3"
+  resolved "https://registry.yarnpkg.com/@tonaljs/pitch-distance/-/pitch-distance-5.1.3.tgz#614422344f44a5d8537df7d6b66bf066ae3623a1"
+  integrity sha512-hYtN1R/mQl1YWob+2fhuwcCFTvXPT+UHeV+S8nHgKL6lNXTTkADlwzaYFLF6i8RNJqvoYwWVEvUfBS765jLEPA==
+  dependencies:
+    "@tonaljs/pitch" "5.0.4"
+    "@tonaljs/pitch-interval" "6.4.1"
+    "@tonaljs/pitch-note" "6.2.1"
+
+"@tonaljs/pitch-interval@6.4.1", "@tonaljs/pitch-interval@^6.3.0":
+  version "6.4.1"
+  resolved "https://registry.yarnpkg.com/@tonaljs/pitch-interval/-/pitch-interval-6.4.1.tgz#3732b5da6ea28ae6b7c1d6b231d879affbcbd0e4"
+  integrity sha512-6hqxmJTdO1e4ymqthvg9rh6vN69/h10YwZBGy6XFwan9uCNsrupRHmLRUzCyWe8KGjQTlwjvaO6V+kze7rPqOQ==
+  dependencies:
+    "@tonaljs/pitch" "5.0.4"
+
+"@tonaljs/pitch-note@6.2.1":
+  version "6.2.1"
+  resolved "https://registry.yarnpkg.com/@tonaljs/pitch-note/-/pitch-note-6.2.1.tgz#3c6cf02f57312908f33dd36790961a31700ad0b7"
+  integrity sha512-X//gd5GSa+i78+0hP872qqTbY6ATFHBKIriL9JxTWvTX6ou5tLdSVKR4gwj/3xuyHQ+JLpOLLyLwXp5nlxLHiw==
+  dependencies:
+    "@tonaljs/pitch" "5.0.4"
+
+"@tonaljs/pitch@5.0.4", "@tonaljs/pitch@^5.0.3":
+  version "5.0.4"
+  resolved "https://registry.yarnpkg.com/@tonaljs/pitch/-/pitch-5.0.4.tgz#3bc988154c412521f744c436e523df65a93f1afa"
+  integrity sha512-PW0BYa8QHswTCY1rTqlRS8KQjn2aJs7Bs2Bydgoje470k1BhJE3YyDWXxuBc+XCO5sqd9INlEqpjZxmVSGhLUQ==
+
+"@tonaljs/progression@4.11.9":
+  version "4.11.9"
+  resolved "https://registry.yarnpkg.com/@tonaljs/progression/-/progression-4.11.9.tgz#f878e167f6489a60cff31e1a95ef8683288da0e4"
+  integrity sha512-eO8EJr6Tbtc3iDCutwLyMjMUCcbjSHdpOlgAMod8veEcNBZiWc7rSnBEvMm+Luj58hsNcz3QvMlyk6fU1DqJyA==
+  dependencies:
+    "@tonaljs/chord" "6.8.0"
+    "@tonaljs/chord-type" "5.4.2"
+    "@tonaljs/pitch-distance" "5.1.3"
+    "@tonaljs/pitch-interval" "6.4.1"
+    "@tonaljs/pitch-note" "6.2.1"
+    "@tonaljs/roman-numeral" "4.10.3"
+
+"@tonaljs/range@4.9.10":
+  version "4.9.10"
+  resolved "https://registry.yarnpkg.com/@tonaljs/range/-/range-4.9.10.tgz#9e18ba416ccfde338f8256a1b70fbd5a11195d0f"
+  integrity sha512-hYNDVGF2NZMA9X6RJbmdD/mEunIek3dsaBqT7WDNlNqZ4dQBiZKXnHgj3hm/jLkjIQ8+NTs5v7YzwQxzx4RPvA==
+  dependencies:
+    "@tonaljs/collection" "4.9.3"
+    "@tonaljs/midi" "4.11.2"
+
+"@tonaljs/rhythm-pattern@1.1.0":
+  version "1.1.0"
+  resolved "https://registry.yarnpkg.com/@tonaljs/rhythm-pattern/-/rhythm-pattern-1.1.0.tgz#56a109aa19cda266998817d927598c08b60f16c4"
+  integrity sha512-9dLNz4AtxuPus4PbhTNjwX/6L5dCQJbS0aJ/R1SsKYD+3RmLtmqyCvPIS4/Mlf2QXzQactsCLoQi3PNHX0TFgw==
+
+"@tonaljs/roman-numeral@4.10.3":
+  version "4.10.3"
+  resolved "https://registry.yarnpkg.com/@tonaljs/roman-numeral/-/roman-numeral-4.10.3.tgz#7e76ca00c25cf653c129d11b8489e56434bcec58"
+  integrity sha512-A/Mi59CImFz7akCNZdsayXxJR6teUN7C96/JHGcfP9hQO2aTBcfy1HA/iod1boh67x4mpsUIM54XaL3fin1CZA==
+  dependencies:
+    "@tonaljs/pitch" "5.0.4"
+    "@tonaljs/pitch-interval" "6.4.1"
+    "@tonaljs/pitch-note" "6.2.1"
+
+"@tonaljs/scale-type@4.10.2":
+  version "4.10.2"
+  resolved "https://registry.yarnpkg.com/@tonaljs/scale-type/-/scale-type-4.10.2.tgz#098f8924a46fff4618e9316a6d2930787e9c353d"
+  integrity sha512-cQFXQwam+6zYu04tOKDnscztfGi4Okv6Y9MeK/CL0Bkbtma/mmtkwjssxqZGemdup28NtCQYKHmHSSm+RHXlBg==
+  dependencies:
+    "@tonaljs/pcset" "4.10.8"
+
+"@tonaljs/scale@4.17.0":
+  version "4.17.0"
+  resolved "https://registry.yarnpkg.com/@tonaljs/scale/-/scale-4.17.0.tgz#068828dac6fd9fab0969512480a7697aa93160ed"
+  integrity sha512-dUQsUTXZIx7nbgLsbL8WFUpdeDmJnvmdtetqaRvxJWfMKR6Xy2kFZxZR1lXBuaUJwm8X1jgWN7RJue0a+m0z6Q==
+  dependencies:
+    "@tonaljs/chord" "6.8.0"
+    "@tonaljs/chord-detect" "4.11.2"
+    "@tonaljs/chord-type" "5.4.2"
+    "@tonaljs/collection" "4.9.3"
+    "@tonaljs/note" "4.14.0"
+    "@tonaljs/pcset" "4.10.8"
+    "@tonaljs/pitch-distance" "5.1.3"
+    "@tonaljs/pitch-note" "6.2.1"
+    "@tonaljs/scale-type" "4.10.2"
+
+"@tonaljs/time-signature@4.10.3":
+  version "4.10.3"
+  resolved "https://registry.yarnpkg.com/@tonaljs/time-signature/-/time-signature-4.10.3.tgz#79758aa6e3b0848de4a500d555680dd849c99861"
+  integrity sha512-xXtwKloDp5msxUnOWjlqklhqFO+0m3Ks7phXis1TezUWaFXPZNvXk6DuJcMv6KkajMEXJBAtVUY/Ycxj2BrhKA==
+
+"@tonaljs/time@1.0.0":
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/@tonaljs/time/-/time-1.0.0.tgz#ebc463901c83f12854b706650a18cb8d8044e612"
+  integrity sha512-5Z59Ndn6U+c5Jd7oWLxJV5F6SiYCPwKBI7iZtMUr4GO2bX7Z3HvuNEj9CJQKpeTnl+xtK20pTF0PEUyeYJrzvw==
+  dependencies:
+    "@tonaljs/duration-value" "4.9.2"
+    "@tonaljs/time-signature" "4.10.3"
+
+"@tonaljs/voice-leading@5.2.4":
+  version "5.2.4"
+  resolved "https://registry.yarnpkg.com/@tonaljs/voice-leading/-/voice-leading-5.2.4.tgz#fb9daef0008f82f38a770ca57ec50314bedc07f0"
+  integrity sha512-QgIKorcfyb/DqtMu9TQ3C7aN0caXuaWN5xLUpmiCprngyKUgzSXq3DWSXnxPbVytn9po/M3RZ9i+8pDSslO6ug==
+  dependencies:
+    "@tonaljs/note" "4.14.0"
+
+"@tonaljs/voicing-dictionary@5.1.16":
+  version "5.1.16"
+  resolved "https://registry.yarnpkg.com/@tonaljs/voicing-dictionary/-/voicing-dictionary-5.1.16.tgz#b3bd178f57f7b3935576ab355a6761b432389cdc"
+  integrity sha512-JAEIgGA70ITPDQTp/feIVwyXcVUxs4VcjPpQFG7FjowR2utLFjzn9eIv5f0PwskCnjZLkZql7AKYZfQlKdWgGA==
+  dependencies:
+    "@tonaljs/chord" "6.8.0"
+    "@tonaljs/note" "4.14.0"
+    "@tonaljs/voice-leading" "5.2.4"
+
+"@tonaljs/voicing@5.4.3":
+  version "5.4.3"
+  resolved "https://registry.yarnpkg.com/@tonaljs/voicing/-/voicing-5.4.3.tgz#8136793d0985958ebe82102bc998d268bb07766c"
+  integrity sha512-SL02PCzx+SWRovXn/MV7DJkhrkt3oJBhLYcB+dg3tXGUyiebfZgo9LTCsiijhuByzIQMJOUpo2Jary2hk/pOUQ==
+  dependencies:
+    "@tonaljs/chord" "6.8.0"
+    "@tonaljs/interval" "5.2.0"
+    "@tonaljs/note" "4.14.0"
+    "@tonaljs/range" "4.9.10"
+    "@tonaljs/voice-leading" "5.2.4"
+    "@tonaljs/voicing-dictionary" "5.1.16"
+
 "@tybys/wasm-util@^0.10.3":
-  version "0.10.3"
+  version "0.10.5"
+  resolved "https://registry.yarnpkg.com/@tybys/wasm-util/-/wasm-util-0.10.5.tgz#b3404a492dfbd65ba1c41c6f0a21f5e2d19b9053"
+  integrity sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==
   dependencies:
     tslib "^2.4.0"
 
@@ -755,7 +1156,7 @@
   resolved "https://registry.npmjs.org/@zag-js/utils/-/utils-1.48.0.tgz"
   integrity sha512-HQ0B1T0EUc7EmJXN0slJCUj7PyYUOi4tS977/7scdm0uFdzJmZtOx2aO+UKr/PITYgl8igkEOFe3IIopcsDTvA==
 
-acorn@^8.18.0, acorn@^8.9.0:
+acorn@^8.18.0:
   version "8.19.0"
   resolved "https://registry.npmjs.org/acorn/-/acorn-8.19.0.tgz"
   integrity sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==
@@ -837,6 +1238,11 @@ fdir@^6.2.0, fdir@^6.5.0:
   resolved "https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz"
   integrity sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==
 
+fsevents@~2.3.3:
+  version "2.3.3"
+  resolved "https://registry.yarnpkg.com/fsevents/-/fsevents-2.3.3.tgz#cac6407785d03675a2a5e1a5305c697b347d90d6"
+  integrity sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==
+
 graceful-fs@^4.2.4:
   version "4.2.12"
   resolved "https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.12.tgz"
@@ -849,17 +1255,67 @@ is-reference@^3.0.3:
   dependencies:
     "@types/estree" "^1.0.6"
 
-jiti@^2.7.0, jiti@>=1.21.0:
+jiti@^2.7.0:
   version "2.7.0"
   resolved "https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz"
   integrity sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==
+
+lightningcss-android-arm64@1.33.0:
+  version "1.33.0"
+  resolved "https://registry.yarnpkg.com/lightningcss-android-arm64/-/lightningcss-android-arm64-1.33.0.tgz#9a6841f88ae50fc83502903892b41af41bc2b907"
+  integrity sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==
+
+lightningcss-darwin-arm64@1.33.0:
+  version "1.33.0"
+  resolved "https://registry.yarnpkg.com/lightningcss-darwin-arm64/-/lightningcss-darwin-arm64-1.33.0.tgz#c0f2c31c0bfd19fa4dd3f18e957a1f1a152097d6"
+  integrity sha512-Sciaz8eenNTKn9b3t7+xr0ipTp9YxKQY4npwQ3mrRuL0BAVHBLyZxofhaKBAVtzmtRZ/zTyo0/to4B1uWG/Djg==
+
+lightningcss-darwin-x64@1.33.0:
+  version "1.33.0"
+  resolved "https://registry.yarnpkg.com/lightningcss-darwin-x64/-/lightningcss-darwin-x64-1.33.0.tgz#cb0705965acb538c6683949ce6925fb3cdf7c361"
+  integrity sha512-Z5UPAxzrjlWNNyGy6i65cJzzvgJ5D3T6wMvs+gWpY9d7qRhANrxqAp6LhxIgZhWEw18RfJTGcRxjuLIBr+m8XQ==
+
+lightningcss-freebsd-x64@1.33.0:
+  version "1.33.0"
+  resolved "https://registry.yarnpkg.com/lightningcss-freebsd-x64/-/lightningcss-freebsd-x64-1.33.0.tgz#763538828b26bab2680dadafcc84ee78b0eb502b"
+  integrity sha512-QQM/Ti/hQajJwCY+RiWuCZ9sdtI/XQk7nDK5vC8kkdwixezOlDgvDx7+RT+QjK6FcFT4MpsuoBnHIo/O3StRRg==
+
+lightningcss-linux-arm-gnueabihf@1.33.0:
+  version "1.33.0"
+  resolved "https://registry.yarnpkg.com/lightningcss-linux-arm-gnueabihf/-/lightningcss-linux-arm-gnueabihf-1.33.0.tgz#6862e3176a331aedbdec1ed352b4d7d0dd0784de"
+  integrity sha512-N7FVBe6iS24MlM6R/4RBTxGhQheZGs7tiQ9U32UtF75NzP5Q7xWPRqLBCKxlRQRk3rY1jCIPLzx7WzOhuUIRLQ==
+
+lightningcss-linux-arm64-gnu@1.33.0:
+  version "1.33.0"
+  resolved "https://registry.yarnpkg.com/lightningcss-linux-arm64-gnu/-/lightningcss-linux-arm64-gnu-1.33.0.tgz#c6a3a2ed15141daf6bdc2628930f8e39bdf473aa"
+  integrity sha512-j2v/itmy4HlNxlc6voKXYgBqNi0Ng2LShg4z7GufpEgs05P+2suBVyi9I6YHq5uoVFx9ETin3eCEhLVyXGQnKg==
+
+lightningcss-linux-arm64-musl@1.33.0:
+  version "1.33.0"
+  resolved "https://registry.yarnpkg.com/lightningcss-linux-arm64-musl/-/lightningcss-linux-arm64-musl-1.33.0.tgz#7fa1334971fc82845f9827df6ef8a0b20914bac6"
+  integrity sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ==
 
 lightningcss-linux-x64-gnu@1.33.0:
   version "1.33.0"
   resolved "https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.33.0.tgz"
   integrity sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==
 
-lightningcss@^1.33.0, lightningcss@1.33.0:
+lightningcss-linux-x64-musl@1.33.0:
+  version "1.33.0"
+  resolved "https://registry.yarnpkg.com/lightningcss-linux-x64-musl/-/lightningcss-linux-x64-musl-1.33.0.tgz#0c525bb077dfd94404c059cfe42dad797e96aeaf"
+  integrity sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw==
+
+lightningcss-win32-arm64-msvc@1.33.0:
+  version "1.33.0"
+  resolved "https://registry.yarnpkg.com/lightningcss-win32-arm64-msvc/-/lightningcss-win32-arm64-msvc-1.33.0.tgz#850ee1103dac989cfab50e3ac22d1a69e394e63d"
+  integrity sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA==
+
+lightningcss-win32-x64-msvc@1.33.0:
+  version "1.33.0"
+  resolved "https://registry.yarnpkg.com/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz#e343ae152eed3609dc6e11949d1a3bf39a1c946f"
+  integrity sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA==
+
+lightningcss@1.33.0, lightningcss@^1.33.0:
   version "1.33.0"
   resolved "https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz"
   integrity sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==
@@ -912,6 +1368,11 @@ nanoid@^3.3.20:
   resolved "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz"
   integrity sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==
 
+napi-windows-process-start-time@^0.1.0:
+  version "0.1.0"
+  resolved "https://registry.yarnpkg.com/napi-windows-process-start-time/-/napi-windows-process-start-time-0.1.0.tgz#a17b146e4542d502affe05491ceef9a761f7dbf4"
+  integrity sha512-zHxhzKsIFu3elch3eFw69WEUGc79DFhbc3nD/WEOzWL/pFFLZRW13EHnuO0c+0YjncE5uCaS9ICHxOBXkb6vPw==
+
 obug@^3.0.0:
   version "3.0.0"
   resolved "https://registry.npmjs.org/obug/-/obug-3.0.0.tgz"
@@ -922,7 +1383,7 @@ picocolors@^1.0.0, picocolors@^1.1.1:
   resolved "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz"
   integrity sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==
 
-"picomatch@^3 || ^4", picomatch@^4.0.4, picomatch@^4.0.7:
+picomatch@^4.0.4, picomatch@^4.0.7:
   version "4.0.7"
   resolved "https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz"
   integrity sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==
@@ -1011,7 +1472,7 @@ svelte-check@^4.7.8:
     picocolors "^1.0.0"
     sade "^1.7.4"
 
-"svelte@^4.0.0 || ^5.0.0-next.0", svelte@^5.40.0, svelte@^5.46.4, svelte@^5.57.1, svelte@^5.57.3, svelte@>=5.29.0:
+svelte@^5.57.3:
   version "5.59.2"
   resolved "https://registry.npmjs.org/svelte/-/svelte-5.59.2.tgz"
   integrity sha512-XsSgJYzoRJ1GfD5IOJorwRy77eIEv8I1p+3wDQGkDIEbVd8BFXCy4PTQ8diPtuazRRHq6IWidBg2m3rDrqNtcA==
@@ -1032,7 +1493,7 @@ svelte-check@^4.7.8:
     magic-string "^0.30.11"
     zimmerframe "^1.1.2"
 
-tailwindcss@^4.0.0, tailwindcss@^4.3.5, tailwindcss@4.3.5:
+tailwindcss@4.3.5, tailwindcss@^4.3.5:
   version "4.3.5"
   resolved "https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz"
   integrity sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==
@@ -1050,15 +1511,49 @@ tinyglobby@^0.2.17:
     fdir "^6.5.0"
     picomatch "^4.0.4"
 
+tonal@^6.18.0:
+  version "6.18.0"
+  resolved "https://registry.yarnpkg.com/tonal/-/tonal-6.18.0.tgz#7803321f36cdb35509b261a01df21bb295f1ddc5"
+  integrity sha512-C6nf1XsG28rSeuh0AKJaf8lgWg4IdB4mIMlihlV8LD2a5EcAlfcqW1H7PVL312n8ipZk+GQYiweezyF1ViGQDw==
+  dependencies:
+    "@tonaljs/abc-notation" "4.9.7"
+    "@tonaljs/array" "4.8.9"
+    "@tonaljs/chart" "1.1.1"
+    "@tonaljs/chord" "6.8.0"
+    "@tonaljs/chord-type" "5.4.2"
+    "@tonaljs/collection" "4.9.3"
+    "@tonaljs/core" "5.1.1"
+    "@tonaljs/duration-value" "4.9.2"
+    "@tonaljs/interval" "5.2.0"
+    "@tonaljs/key" "4.14.0"
+    "@tonaljs/midi" "4.11.2"
+    "@tonaljs/mode" "4.9.10"
+    "@tonaljs/note" "4.14.0"
+    "@tonaljs/pattern" "1.0.0"
+    "@tonaljs/pcset" "4.10.8"
+    "@tonaljs/progression" "4.11.9"
+    "@tonaljs/range" "4.9.10"
+    "@tonaljs/rhythm-pattern" "1.1.0"
+    "@tonaljs/roman-numeral" "4.10.3"
+    "@tonaljs/scale" "4.17.0"
+    "@tonaljs/scale-type" "4.10.2"
+    "@tonaljs/time" "1.0.0"
+    "@tonaljs/time-signature" "4.10.3"
+    "@tonaljs/voice-leading" "5.2.4"
+    "@tonaljs/voicing" "5.4.3"
+    "@tonaljs/voicing-dictionary" "5.1.16"
+
 totalist@^3.0.0:
   version "3.0.1"
   resolved "https://registry.npmjs.org/totalist/-/totalist-3.0.1.tgz"
   integrity sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ==
 
 tslib@^2.4.0, tslib@^2.8.1:
-  version "2.8.1"
+  version "2.9.1"
+  resolved "https://registry.yarnpkg.com/tslib/-/tslib-2.9.1.tgz#8986213ba2f17f38ba39a7c43d0e565a9134ff5f"
+  integrity sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==
 
-"typescript@^5.0.0 || ^6.0.0", typescript@^6.0.0, typescript@^6.0.3:
+typescript@^6.0.3:
   version "6.0.3"
   resolved "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz"
   integrity sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==
@@ -1068,7 +1563,7 @@ uqr@0.1.3:
   resolved "https://registry.npmjs.org/uqr/-/uqr-0.1.3.tgz"
   integrity sha512-0rjE8iEJe4YmT9TOhwsZtqCMRLc5DXZUI2UEYUUg63ikBkqqE5EYWaI0etFe/5KUcmcYwLih2RND1kq+hrUJXA==
 
-"vite@^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0", "vite@^5.2.0 || ^6 || ^7 || ^8", "vite@^8.0.0-beta.7 || ^8.0.0", vite@^8.0.12, vite@^8.3.8:
+vite@^8.3.8:
   version "8.4.0"
   resolved "https://registry.npmjs.org/vite/-/vite-8.4.0.tgz"
   integrity sha512-X2nUJg+9cutlz3hzqyO6p+WTwk9H257DjwAEf9EQYUFrQbDItmetadi9gYmb+l7VDy4r3VXLUnmLTwuPmzejDw==
