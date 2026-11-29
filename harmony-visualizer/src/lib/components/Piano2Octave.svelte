@@ -1,5 +1,11 @@
 <script lang="ts">
-	import { DEFAULT_MIN_MIDI, midiToChroma, midiToLabel, midiToPitchClass } from '#lib/engine/music.ts';
+	import {
+		DEFAULT_MIN_MIDI,
+		formatChordLabel,
+		midiToChroma,
+		midiToLabel,
+		midiToPitchClass
+	} from '#lib/engine/music.ts';
 	import type { UIStyle } from '#lib/types.ts';
 	import { roughRectPaths } from '#lib/utils/rough.ts';
 
@@ -67,7 +73,7 @@
 			const pc = midiToChroma(midi);
 			const octaveOffset = Math.floor(i / 12) * (7 * WHITE_WIDTH);
 			const isBlack = !WHITE_PCS.has(pc);
-			const pitchClass = midiToPitchClass(midi);
+			const pitchClass = formatChordLabel(midiToPitchClass(midi));
 			const fullLabel = midiToLabel(midi);
 
 			if (!isBlack) {
@@ -171,7 +177,7 @@
 		if (state === 'matched') return isBlack ? '#22C55E' : '#16A34A';
 		if (state === 'live') return isBlack ? '#60A5FA' : '#3B82F6';
 		if (state === 'target') return isBlack ? '#EA580C' : '#FB923C';
-		return isBlack ? '#292524' : '#FFFDF8';
+		return isBlack ? 'var(--key-black)' : 'var(--key-white)';
 	}
 </script>
 
@@ -193,7 +199,7 @@
 			patternUnits="userSpaceOnUse"
 			patternTransform="rotate(45)"
 		>
-			<line x1="0" y1="0" x2="0" y2="7" stroke="#78716C" stroke-width="1.35" stroke-opacity="0.24" />
+			<line x1="0" y1="0" x2="0" y2="7" stroke="#78716C" stroke-width="1.35" stroke-opacity="0.26" />
 		</pattern>
 	</defs>
 
@@ -214,7 +220,7 @@
 				height={key.height}
 				rx={uiStyle === 'clean' ? 3 : 2}
 				fill={keyFill(key.midi, false)}
-				stroke={uiStyle === 'clean' ? '#1C1917' : 'none'}
+				stroke={uiStyle === 'clean' ? 'var(--key-stroke)' : 'none'}
 				stroke-width={uiStyle === 'clean' ? 1.5 : 0}
 			/>
 
@@ -235,7 +241,7 @@
 					cy="167"
 					r="2.6"
 					fill={state === 'idle' ? '#78716C' : '#FFFDF8'}
-					fill-opacity={state === 'idle' ? 0.65 : 0.85}
+					fill-opacity={state === 'idle' ? 0.65 : 0.88}
 				/>
 			{/if}
 
@@ -246,7 +252,7 @@
 					cy="132"
 					r="13"
 					fill="#1C1917"
-					fill-opacity="0.88"
+					fill-opacity="0.9"
 				/>
 				<text
 					x={key.x + key.width / 2}
@@ -255,7 +261,7 @@
 					fill="#FFFDF8"
 					font-size="11.5"
 					font-weight="700"
-					font-family="var(--font-mono)"
+					font-family="var(--font-chord)"
 				>
 					{key.pitchClass}
 				</text>
@@ -274,7 +280,7 @@
 					fill="#1C1917"
 					font-size="10.5"
 					font-weight="700"
-					font-family="var(--font-mono)"
+					font-family="var(--font-chord)"
 				>
 					{key.pitchClass}
 				</text>
@@ -287,7 +293,7 @@
 					cy="132"
 					r="16.5"
 					fill="none"
-					stroke={state === 'idle' ? '#D9463E' : '#1C1917'}
+					stroke={state === 'idle' ? 'var(--accent-scarlet)' : '#1C1917'}
 					stroke-width="2.4"
 				/>
 				<circle
@@ -309,7 +315,7 @@
 					fill={state === 'idle' ? '#78716C' : '#FFFDF8'}
 					font-size="10"
 					font-weight="600"
-					font-family="var(--font-mono)"
+					font-family="var(--font-chord)"
 				>
 					{key.fullLabel}
 				</text>
@@ -325,7 +331,7 @@
 					<path
 						d={p.d}
 						fill="none"
-						stroke={p.stroke}
+						stroke="var(--key-stroke)"
 						stroke-width={p.strokeWidth}
 						stroke-linecap="round"
 						stroke-linejoin="round"
@@ -351,7 +357,7 @@
 				height={key.height}
 				rx={uiStyle === 'clean' ? 3 : 2}
 				fill={keyFill(key.midi, true)}
-				stroke={uiStyle === 'clean' ? '#1C1917' : 'none'}
+				stroke={uiStyle === 'clean' ? 'var(--key-black-stroke)' : 'none'}
 				stroke-width={uiStyle === 'clean' ? 1.5 : 0}
 			/>
 
@@ -362,7 +368,7 @@
 					cy="16"
 					r="2.6"
 					fill="#FAF7F0"
-					fill-opacity={state === 'idle' ? 0.55 : 0.9}
+					fill-opacity={state === 'idle' ? 0.6 : 0.92}
 				/>
 			{/if}
 
@@ -372,7 +378,7 @@
 					cy="82"
 					r="11"
 					fill="#1C1917"
-					fill-opacity="0.9"
+					fill-opacity="0.92"
 				/>
 				<text
 					x={key.x + key.width / 2}
@@ -381,7 +387,7 @@
 					fill="#FFFDF8"
 					font-size="9.5"
 					font-weight="700"
-					font-family="var(--font-mono)"
+					font-family="var(--font-chord)"
 				>
 					{key.pitchClass}
 				</text>
@@ -400,7 +406,7 @@
 					fill="#1C1917"
 					font-size="9"
 					font-weight="700"
-					font-family="var(--font-mono)"
+					font-family="var(--font-chord)"
 				>
 					{key.pitchClass}
 				</text>
@@ -413,7 +419,7 @@
 					cy="82"
 					r="13.2"
 					fill="none"
-					stroke={state === 'idle' ? '#D9463E' : '#FFFDF8'}
+					stroke={state === 'idle' ? 'var(--accent-scarlet)' : '#FFFDF8'}
 					stroke-width="2.2"
 				/>
 			{/if}
@@ -428,7 +434,7 @@
 					<path
 						d={p.d}
 						fill="none"
-						stroke={p.stroke}
+						stroke="var(--key-black-stroke)"
 						stroke-width={p.strokeWidth}
 						stroke-linecap="round"
 						stroke-linejoin="round"

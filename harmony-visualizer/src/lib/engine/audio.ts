@@ -1,6 +1,6 @@
 import { CacheStorage, ElectricPiano, Soundfont, SplendidGrandPiano } from 'smplr';
 import { WebMidi } from 'webmidi';
-import type { ChordStep, SoundPreset } from '../types';
+import type { ChordStep, NoteOrigin, SoundPreset } from '../types';
 import { preferences } from './preferences.svelte';
 import { VaSynth } from './vaSynth';
 
@@ -17,6 +17,26 @@ export const SOUND_PRESET_OPTIONS: { id: SoundPreset; label: string; shortLabel:
 	{ id: 'pad', label: 'Warm Pad', shortLabel: 'Warm Pad' },
 	{ id: 'va-synth', label: 'Warm Synth (Offline)', shortLabel: 'Warm Synth' }
 ];
+
+/**
+ * Pure routing decision to prevent hardware MIDI-in -> MIDI-out note doubling.
+ * - `tutor` and `pointer` always route to the selected output (`local-synth` or `midi-out`).
+ * - `midi-in` routes to `local-synth` when Built-in Audio is selected, and NEVER echoes
+ *   back to hardware `midi-out` unless `midiThru` is explicitly enabled.
+ */
+export function resolveAudioRoute(
+	source: NoteOrigin,
+	selectedOutputId: string,
+	midiThru: boolean
+): 'local-synth' | 'midi-out' | 'none' {
+	if (selectedOutputId === 'synth') {
+		return 'local-synth';
+	}
+	if (source === 'tutor' || source === 'pointer') {
+		return 'midi-out';
+	}
+	return midiThru ? 'midi-out' : 'none';
+}
 
 class AudioEngine {
 	private ctx: AudioContext | null = null;
@@ -150,13 +170,18 @@ class AudioEngine {
 		}
 	}
 
-	noteOn(midi: number, velocity?: number): void {
+	noteOn(midi: number, velocity?: number, source: NoteOrigin = 'pointer'): void {
+		const route = resolveAudioRoute(source, this.selectedOutputId, preferences.midiThru);
+		if (route === 'none') {
+			return;
+		}
+
 		const clampedVel = Math.max(
 			1,
 			Math.min(127, Math.round(velocity ?? preferences.outputVelocity))
 		);
 
-		if (this.selectedOutputId !== 'synth') {
+		if (route === 'midi-out') {
 			try {
 				if (WebMidi.enabled) {
 					const out = WebMidi.getOutputById(this.selectedOutputId);
@@ -208,10 +233,13 @@ class AudioEngine {
 		});
 	}
 
-	noteOff(midi: number): void {
-		this.activeSynthNotes.delete(midi);
+	noteOff(midi: number, source: NoteOrigin = 'pointer'): void {
+		const route = resolveAudioRoute(source, this.selectedOutputId, preferences.midiThru);
+		if (route === 'none') {
+			return;
+		}
 
-		if (this.selectedOutputId !== 'synth') {
+		if (route === 'midi-out') {
 			try {
 				if (WebMidi.enabled) {
 					const out = WebMidi.getOutputById(this.selectedOutputId);
@@ -223,6 +251,7 @@ class AudioEngine {
 			return;
 		}
 
+		this.activeSynthNotes.delete(midi);
 		this.vaSynth?.noteOff(midi);
 		const inst = this.smplrCache.get(this.activePreset);
 		if (inst && this.smplrReady.has(this.activePreset)) {
@@ -282,7 +311,7 @@ class AudioEngine {
 				const vel = preferences.outputVelocity;
 				for (const midi of step.midiNotes) {
 					this.tutorSoundingNotes.add(midi);
-					this.noteOn(midi, vel);
+					this.noteOn(midi, vel, 'tutor');
 				}
 			}, startAt);
 			this.tutorTimers.push(startTimer);
@@ -319,7 +348,7 @@ class AudioEngine {
 
 	private stopTutorNotes(): void {
 		for (const midi of this.tutorSoundingNotes) {
-			this.noteOff(midi);
+			this.noteOff(midi, 'tutor');
 		}
 		this.tutorSoundingNotes.clear();
 	}

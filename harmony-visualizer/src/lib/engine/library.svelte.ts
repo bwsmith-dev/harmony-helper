@@ -165,6 +165,9 @@ class LibraryStore {
 	loading = $state<boolean>(false);
 	errorMessage = $state<string | null>(null);
 	expandedFolders = new SvelteSet<string>(['Getting Started', 'Intermediate']);
+	recentlyCompiledPath = $state<string | null>(null);
+
+	folderPaths = $derived(collectFolderPaths(this.tree));
 
 	private initialized = false;
 
@@ -320,6 +323,33 @@ class LibraryStore {
 		await this.refreshTree();
 		this.selectedFolder = clean;
 		this.expandedFolders.add(clean);
+	}
+
+	async saveCompiledWorksheet(
+		folder: string,
+		filename: string,
+		content: string,
+		diskSavedPath: string | null
+	): Promise<string> {
+		const mdFilename = /\.md$/i.test(filename) ? filename : `${filename}.md`;
+		const cleanFolder = folder.trim().replace(/^\/+|\/+$/g, '');
+		const relPath = diskSavedPath ?? (cleanFolder ? `${cleanFolder}/${mdFilename}` : mdFilename);
+
+		if (!diskSavedPath) {
+			const browserStore = readBrowserStore();
+			browserStore.files[relPath] = content;
+			if (cleanFolder && !browserStore.folders.includes(cleanFolder)) {
+				browserStore.folders.push(cleanFolder);
+			}
+			writeBrowserStore(browserStore);
+		}
+
+		this.recentlyCompiledPath = relPath;
+		await this.refreshTree();
+		if (cleanFolder) {
+			this.expandedFolders.add(cleanFolder);
+		}
+		return relPath;
 	}
 
 	async deleteWorksheet(relPath: string): Promise<void> {

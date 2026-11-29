@@ -61,6 +61,13 @@ class MidiStore {
 		return detectChordFromMidi(combined);
 	});
 
+	distinctLivePitchClassCount = $derived.by(() => {
+		const pcs = new Set<number>();
+		for (const n of rawDown) pcs.add(((n % 12) + 12) % 12);
+		for (const n of sustained) pcs.add(((n % 12) + 12) % 12);
+		return pcs.size;
+	});
+
 	setActiveRange(minMidi: number, maxMidi: number): void {
 		this.activeMinMidi = minMidi;
 		this.activeMaxMidi = maxMidi;
@@ -214,15 +221,15 @@ class MidiStore {
 	private handleMidiNoteOn = (e: NoteMessageEvent): void => {
 		const velocity = Math.round((e.note.attack ?? 0.75) * 127);
 		if (velocity === 0) {
-			this.noteOff(e.note.number, 'midi');
+			this.noteOff(e.note.number, 'midi-in');
 			return;
 		}
 		// Preserve natural incoming hardware MIDI velocity
-		this.noteOn(e.note.number, velocity, 'midi');
+		this.noteOn(e.note.number, velocity, 'midi-in');
 	};
 
 	private handleMidiNoteOff = (e: NoteMessageEvent): void => {
-		this.noteOff(e.note.number, 'midi');
+		this.noteOff(e.note.number, 'midi-in');
 	};
 
 	private handleMidiControlChange = (e: ControlChangeMessageEvent): void => {
@@ -235,7 +242,7 @@ class MidiStore {
 		this.onControlChange(e.controller.number, rawVal);
 	};
 
-	noteOn(rawMidi: number, velocity?: number, source: 'midi' | 'pointer' = 'midi'): void {
+	noteOn(rawMidi: number, velocity?: number, source: 'midi-in' | 'pointer' = 'midi-in'): void {
 		const effectiveVel =
 			source === 'pointer'
 				? preferences.outputVelocity
@@ -246,7 +253,7 @@ class MidiStore {
 			if (rawDown.has(rawMidi)) {
 				rawDown.delete(rawMidi);
 				sustained.delete(rawMidi);
-				audioEngine.noteOff(rawMidi);
+				audioEngine.noteOff(rawMidi, 'pointer');
 				this.evaluateHeldMatch();
 				return;
 			}
@@ -254,7 +261,7 @@ class MidiStore {
 
 		rawDown.add(rawMidi);
 		sustained.delete(rawMidi);
-		audioEngine.noteOn(rawMidi, effectiveVel);
+		audioEngine.noteOn(rawMidi, effectiveVel, source);
 
 		if (captureConfig.mode === 'held') {
 			this.evaluateHeldMatch();
@@ -263,7 +270,7 @@ class MidiStore {
 		}
 	}
 
-	noteOff(rawMidi: number, source: 'midi' | 'pointer' = 'midi'): void {
+	noteOff(rawMidi: number, source: 'midi-in' | 'pointer' = 'midi-in'): void {
 		// In mouseLatch + held mode, pointer release keeps the key latched
 		if (source === 'pointer' && captureConfig.mouseLatch && captureConfig.mode === 'held') {
 			return;
@@ -271,10 +278,10 @@ class MidiStore {
 
 		rawDown.delete(rawMidi);
 
-		if (this.sustainPedalDown && source === 'midi') {
+		if (this.sustainPedalDown && source === 'midi-in') {
 			sustained.add(rawMidi);
 		} else {
-			audioEngine.noteOff(rawMidi);
+			audioEngine.noteOff(rawMidi, source);
 		}
 
 		if (captureConfig.mode === 'held') {
@@ -290,7 +297,7 @@ class MidiStore {
 		if (!isDown) {
 			for (const n of sustained) {
 				if (!rawDown.has(n)) {
-					audioEngine.noteOff(n);
+					audioEngine.noteOff(n, 'midi-in');
 				}
 			}
 			sustained.clear();
@@ -302,10 +309,10 @@ class MidiStore {
 
 	clearAllNotes(): void {
 		for (const n of rawDown) {
-			audioEngine.noteOff(n);
+			audioEngine.noteOff(n, 'pointer');
 		}
 		for (const n of sustained) {
-			audioEngine.noteOff(n);
+			audioEngine.noteOff(n, 'midi-in');
 		}
 		rawDown.clear();
 		sustained.clear();

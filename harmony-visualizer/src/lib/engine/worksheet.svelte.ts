@@ -14,6 +14,7 @@ import {
 	deriveWorksheetTitle,
 	segmentMarkdown
 } from './music';
+import { preferences } from './preferences.svelte';
 
 const PROGRESS_STORAGE_KEY = 'harmony-helper:progress:v2';
 
@@ -113,10 +114,15 @@ class WorksheetStore {
 	totalExercises = $derived(this.exerciseCardIndices.length);
 
 	constructor() {
+		this.activateMatcher();
+	}
+
+	activateMatcher(): void {
 		midiStore.registerMatcher(
 			() => this.getActiveMatchTarget(),
 			(matchedAlt) => this.handleChordMatched(matchedAlt)
 		);
+		this.syncActiveRange();
 	}
 
 	onCardComplete(listener: (event: CardCompleteEvent) => void): () => void {
@@ -473,11 +479,13 @@ class WorksheetStore {
 					status: 'completed',
 					hintsUsed: this.getHintsUsed(cardIdx)
 				});
-				this.advanceToNextUncompleted(cardIdx);
+				if (preferences.autoAdvance) {
+					this.advanceToNextUncompleted(cardIdx);
+				}
 			}
 
 			midiStore.setMatchLocked(false);
-		}, 320);
+		}, 350);
 	}
 
 	private advanceToNextUncompleted(fromCardIndex: number): void {
@@ -490,14 +498,10 @@ class WorksheetStore {
 		if (nextAny !== undefined && nextAny !== fromCardIndex) {
 			this.activeIndex = nextAny;
 			this.syncActiveRange();
-			this.perchRevision++;
+			this.perchRevision = ++this.perchCounter;
 			const el = this.cardElements.get(nextAny);
 			if (el) {
-				const rect = el.getBoundingClientRect();
-				const inView = rect.top >= 80 && rect.bottom <= window.innerHeight;
-				if (!inView) {
-					el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-				}
+				el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 			}
 		}
 	}

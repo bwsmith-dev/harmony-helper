@@ -11,6 +11,9 @@ export type CardPhase =
 
 export type SoundPreset = 'piano' | 'ep' | 'organ' | 'pad' | 'va-synth';
 export type UIStyle = 'sketchy' | 'clean';
+export type ThemeMode = 'light' | 'dark';
+export type WorkspaceView = 'worksheet' | 'chat';
+export type NoteOrigin = 'midi-in' | 'pointer' | 'tutor';
 
 export interface ChordAlternative {
 	symbol: string;
@@ -64,7 +67,8 @@ export type ChordbookSpec = ChordbookSpecOk | ChordbookSpecError;
 
 export type Segment =
 	| { kind: 'markdown'; id: string; content: string }
-	| { kind: 'chordbook'; id: string; cardIndex: number; spec: ChordbookSpec };
+	| { kind: 'chordbook'; id: string; cardIndex: number; spec: ChordbookSpec }
+	| { kind: 'chordbook-pending'; id: string };
 
 export type CaptureMode = 'held' | 'window';
 
@@ -81,6 +85,7 @@ export interface MidiDeviceInfo {
 
 export interface CardCompleteEvent {
 	cardIndex: number;
+	cardKey?: string;
 	title: string;
 	status: 'completed' | 'skipped';
 	hintsUsed: number;
@@ -109,3 +114,51 @@ export interface LibraryFolderNode {
 }
 
 export type LibraryNode = LibraryFolderNode | LibraryFileNode;
+
+// ============================================================================
+// Phase 3: AI Providers, Competency Profile & Saved Chats
+// ============================================================================
+
+export type AIProviderKind = 'openrouter' | 'local' | 'server-env';
+
+export interface AIProviderProfile {
+	id: string;
+	label: string;
+	kind: AIProviderKind;
+	baseURL: string;
+	apiKey: string;
+	model: string;
+}
+
+export type CompetencyLevel = 'unseen' | 'learning' | 'confident';
+
+export type CompetencyProfile = Record<string, CompetencyLevel>;
+
+export interface TagSuggestion {
+	topic: string;
+	level: CompetencyLevel;
+}
+
+export interface SavedCardState {
+	status: 'completed' | 'skipped';
+	hintsUsed: number;
+}
+
+export interface SavedChatRecord {
+	id: string;
+	title: string;
+	createdAt: string;
+	updatedAt: string;
+	messages: unknown[];
+	cardStates: Record<string, SavedCardState>;
+	compiledWorksheetPath?: string;
+}
+
+export interface SavedChatSummary {
+	id: string;
+	title: string;
+	createdAt: string;
+	updatedAt: string;
+	messageCount: number;
+	compiledWorksheetPath?: string;
+}

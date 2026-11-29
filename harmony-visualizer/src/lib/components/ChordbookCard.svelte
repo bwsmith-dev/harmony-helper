@@ -1,6 +1,9 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Piano2Octave from '#lib/components/Piano2Octave.svelte';
+	import { chatStore } from '#lib/engine/chats.svelte.ts';
 	import { captureConfig, midiStore, rawDown } from '#lib/engine/midi.svelte.ts';
+	import { formatChordLabel } from '#lib/engine/music.ts';
 	import { preferences } from '#lib/engine/preferences.svelte.ts';
 	import { worksheetStore } from '#lib/engine/worksheet.svelte.ts';
 	import type { ChordbookSpec, UserChordStep } from '#lib/types.ts';
@@ -9,9 +12,14 @@
 	interface Props {
 		index: number;
 		spec: ChordbookSpec;
+		cardKey?: string;
+		messageId?: string;
+		chatMode?: boolean;
 	}
 
-	let { index, spec }: Props = $props();
+	let { index, spec, cardKey, messageId, chatMode = false }: Props = $props();
+
+	const effectiveKey = $derived(cardKey ?? String(index));
 
 	let cardEl = $state<HTMLElement | null>(null);
 	let perchEl = $state<HTMLElement | null>(null);
@@ -19,17 +27,53 @@
 	let cardHeight = $state(0);
 
 	$effect(() => {
-		worksheetStore.registerCardElement(index, cardEl);
+		if (!chatMode) return;
+		const key = effectiveKey;
+		const msgId = messageId ?? '';
+		const idx = index;
+		const okSpec = spec.ok ? spec : null;
+		untrack(() => {
+			chatStore.registerCardSpec(key, msgId, idx, okSpec);
+		});
 		return () => {
-			worksheetStore.registerCardElement(index, null);
+			untrack(() => {
+				chatStore.registerCardSpec(key, msgId, idx, null);
+			});
 		};
 	});
 
 	$effect(() => {
-		worksheetStore.registerPerchElement(index, perchEl);
-		return () => {
-			worksheetStore.registerPerchElement(index, null);
-		};
+		const el = cardEl;
+		if (chatMode) {
+			const key = effectiveKey;
+			untrack(() => chatStore.registerCardElement(key, el));
+			return () => {
+				untrack(() => chatStore.registerCardElement(key, null));
+			};
+		} else {
+			const idx = index;
+			untrack(() => worksheetStore.registerCardElement(idx, el));
+			return () => {
+				untrack(() => worksheetStore.registerCardElement(idx, null));
+			};
+		}
+	});
+
+	$effect(() => {
+		const el = perchEl;
+		if (chatMode) {
+			const key = effectiveKey;
+			untrack(() => chatStore.registerPerchElement(key, el));
+			return () => {
+				untrack(() => chatStore.registerPerchElement(key, null));
+			};
+		} else {
+			const idx = index;
+			untrack(() => worksheetStore.registerPerchElement(idx, el));
+			return () => {
+				untrack(() => worksheetStore.registerPerchElement(idx, null));
+			};
+		}
 	});
 
 	$effect(() => {
@@ -44,16 +88,40 @@
 		return () => ro.disconnect();
 	});
 
-	const isActive = $derived(worksheetStore.activeIndex === index);
-	const phase = $derived(worksheetStore.getCardPhase(index));
-	const isCompleted = $derived(phase === 'completed' || worksheetStore.completed.has(index));
-	const isCelebrating = $derived(worksheetStore.celebratingCardIndex === index);
-	const isTutorPlaying = $derived(
-		phase === 'tutor-playing' || worksheetStore.tutorPlayingCardIndex === index
+	const isActive = $derived(
+		chatMode ? chatStore.activeCardKey === effectiveKey : worksheetStore.activeIndex === index
 	);
-	const isListened = $derived(worksheetStore.listenedCards.has(index));
-	const currentStepIdx = $derived(worksheetStore.getStepIndex(index));
-	const isRevealed = $derived(worksheetStore.isStepRevealed(index));
+	const phase = $derived(
+		chatMode ? chatStore.getCardPhase(effectiveKey) : worksheetStore.getCardPhase(index)
+	);
+	const isSkipped = $derived(chatMode ? chatStore.skippedKeys.has(effectiveKey) : false);
+	const isCompleted = $derived(
+		chatMode
+			? phase === 'completed' || chatStore.completedKeys.has(effectiveKey) || isSkipped
+			: phase === 'completed' || worksheetStore.completed.has(index)
+	);
+	const isCelebrating = $derived(
+		chatMode
+			? chatStore.celebratingCardKey === effectiveKey
+			: worksheetStore.celebratingCardIndex === index
+	);
+	const isTutorPlaying = $derived(
+		chatMode
+			? phase === 'tutor-playing' || chatStore.tutorPlayingCardKey === effectiveKey
+			: phase === 'tutor-playing' || worksheetStore.tutorPlayingCardIndex === index
+	);
+	const isListened = $derived(
+		chatMode ? chatStore.listenedKeys.has(effectiveKey) : worksheetStore.listenedCards.has(index)
+	);
+	const currentStepIdx = $derived(
+		chatMode ? chatStore.getStepIndex(effectiveKey) : worksheetStore.getStepIndex(index)
+	);
+	const isRevealed = $derived(
+		chatMode ? chatStore.isStepRevealed(effectiveKey) : worksheetStore.isStepRevealed(index)
+	);
+	const tutorStepIndex = $derived(
+		chatMode ? chatStore.tutorStepIndex : worksheetStore.tutorStepIndex
+	);
 	const uiStyle = $derived(preferences.uiStyle);
 	const isStaticMascot = $derived(uiStyle === 'clean' || preferences.prefersReducedMotion);
 
@@ -89,18 +157,18 @@
 
 	const matchedFlashNotes = $derived.by((): ReadonlySet<number> => {
 		if (!isCelebrating) return new Set();
-		return new Set(worksheetStore.celebratingNotes);
+		return new Set(chatMode ? chatStore.celebratingNotes : worksheetStore.celebratingNotes);
 	});
 
 	const liveNotes = $derived.by((): ReadonlySet<number> => {
 		if (!isActive) return new Set();
 		if (isTutorPlaying) {
-			// During tutor playback, highlight ONLY the sounding tutor chord in blue
-			return new Set(worksheetStore.tutorPlayingNotes);
+			return new Set(chatMode ? chatStore.tutorPlayingNotes : worksheetStore.tutorPlayingNotes);
 		}
 		const combined = new Set<number>(midiStore.liveWrappedNotes);
 		if (isCelebrating) {
-			for (const n of worksheetStore.celebratingNotes) {
+			const notes = chatMode ? chatStore.celebratingNotes : worksheetStore.celebratingNotes;
+			for (const n of notes) {
 				combined.add(n);
 			}
 		}
@@ -110,7 +178,7 @@
 	const rootPitchClass = $derived.by((): number | null => {
 		if (!spec.ok) return null;
 		if (isTutorPlaying) {
-			return worksheetStore.tutorRootPc;
+			return chatMode ? chatStore.tutorRootPc : worksheetStore.tutorRootPc;
 		}
 		if (isTargetVisible && currentUserStep) {
 			return currentUserStep.alternatives[0]?.rootPc ?? null;
@@ -123,13 +191,15 @@
 		return new Set(spec.scale.pitchClasses);
 	});
 
+	const cardSeedNumber = $derived(hashSeed(`card-frame-${effectiveKey}`));
+
 	const sketchyFramePaths = $derived.by(() => {
 		if (uiStyle !== 'sketchy' || cardWidth <= 4 || cardHeight <= 4) return [];
-		return roughRectPaths(2, 2, cardWidth - 4, cardHeight - 4, hashSeed(`card-frame-${index}`), {
+		return roughRectPaths(2, 2, cardWidth - 4, cardHeight - 4, cardSeedNumber, {
 			roughness: isActive ? 1.05 : 0.85,
 			bowing: 0.9,
 			strokeWidth: isActive ? 2.1 : 1.35,
-			stroke: isActive ? '#1C1917' : '#A8A29E'
+			stroke: '#1C1917'
 		});
 	});
 
@@ -140,20 +210,28 @@
 			return step.promptLabel ? `${step.promptLabel}?` : '?';
 		}
 		if (step.alternatives.length > 1) {
-			return step.alternatives.map((a) => a.symbol).join(' / ');
+			return step.alternatives.map((a) => formatChordLabel(a.symbol)).join(' / ');
 		}
-		return step.alternatives[0]?.symbol ?? step.raw;
+		return formatChordLabel(step.alternatives[0]?.symbol ?? step.raw);
 	}
 
 	function handleCardClick() {
 		if (!isActive) {
-			worksheetStore.focusCard(index);
+			if (chatMode) {
+				chatStore.focusCard(effectiveKey);
+			} else {
+				worksheetStore.focusCard(index);
+			}
 		}
 	}
 
 	function handleKeyDown(midi: number) {
 		if (!isActive) {
-			worksheetStore.focusCard(index);
+			if (chatMode) {
+				chatStore.focusCard(effectiveKey);
+			} else {
+				worksheetStore.focusCard(index);
+			}
 			return;
 		}
 		midiStore.noteOn(midi, undefined, 'pointer');
@@ -168,25 +246,35 @@
 		e.stopPropagation();
 		if (!spec.ok) return;
 		if (isTutorPlaying) {
-			worksheetStore.stopTutor();
+			if (chatMode) chatStore.stopTutor();
+			else worksheetStore.stopTutor();
 		} else {
-			void worksheetStore.playTutor(index, spec);
+			if (chatMode) void chatStore.playTutor(effectiveKey, spec);
+			else void worksheetStore.playTutor(index, spec);
 		}
 	}
 
 	function handleSkipDemo(e: MouseEvent) {
 		e.stopPropagation();
-		worksheetStore.skipDemo(index);
+		if (chatMode) chatStore.skipDemo(effectiveKey);
+		else worksheetStore.skipDemo(index);
+	}
+
+	function handleSkipCard(e: MouseEvent) {
+		e.stopPropagation();
+		if (chatMode) chatStore.skipCard(effectiveKey);
 	}
 
 	function handleToggleHint(e: MouseEvent) {
 		e.stopPropagation();
-		worksheetStore.toggleHint(index);
+		if (chatMode) chatStore.toggleHint(effectiveKey);
+		else worksheetStore.toggleHint(index);
 	}
 
 	function handleResetCard(e: MouseEvent) {
 		e.stopPropagation();
-		worksheetStore.resetCard(index);
+		if (chatMode) chatStore.resetCard(effectiveKey);
+		else worksheetStore.resetCard(index);
 	}
 
 	function handleClearLatched(e: MouseEvent) {
@@ -198,21 +286,21 @@
 {#if !spec.ok}
 	<section
 		bind:this={cardEl}
-		class="my-6 rounded-md border-2 border-[#1C1917] bg-[#FFFDF8] p-4 shadow-[3px_3px_0px_#1C1917]"
+		class="my-5 rounded-md border-2 border-[var(--border-ink)] bg-[var(--card-bg)] p-4 shadow-[3px_3px_0px_var(--card-shadow)]"
 	>
 		<div class="flex items-center justify-between gap-2 mb-2">
-			<span class="font-chord text-xs font-semibold uppercase tracking-wider text-[#EA580C]">
+			<span class="font-code text-xs font-semibold uppercase tracking-wider text-[var(--target-fg)]">
 				Chordbook Syntax Warning
 			</span>
-			<span class="font-chord text-xs text-[#57534E]">Card #{index + 1}</span>
+			<span class="font-code text-xs text-[var(--ink-muted)]">Card #{index + 1}</span>
 		</div>
-		<ul class="list-disc pl-5 text-sm text-[#1C1917] space-y-1 mb-3">
+		<ul class="list-disc pl-5 text-sm text-[var(--ink)] space-y-1 mb-3">
 			{#each spec.errors as err}
 				<li>{err}</li>
 			{/each}
 		</ul>
 		<pre
-			class="font-chord text-xs bg-[#F3EFE4] border border-[#D6D0C4] rounded p-2.5 overflow-x-auto text-[#57534E]">{spec.raw}</pre>
+			class="font-code text-xs bg-[var(--card-muted)] border border-[var(--border-soft)] rounded p-2.5 overflow-x-auto text-[var(--ink-muted)]">{spec.raw}</pre>
 	</section>
 {:else}
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -220,7 +308,7 @@
 	<section
 		bind:this={cardEl}
 		onclick={handleCardClick}
-		class="relative my-6 rounded-md p-4 sm:p-5 {uiStyle === 'sketchy'
+		class="relative my-5 rounded-md p-4 sm:p-5 {uiStyle === 'sketchy'
 			? isActive
 				? 'card-sketchy-active'
 				: 'card-sketchy-inactive cursor-pointer'
@@ -228,7 +316,7 @@
 				? 'card-active'
 				: 'card-inactive cursor-pointer'}"
 	>
-		<!-- Seeded RoughJS hand-drawn card border in sketchy mode -->
+		<!-- Seeded RoughJS hand-drawn card border in sketchy mode (dynamic theme stroke) -->
 		{#if uiStyle === 'sketchy' && sketchyFramePaths.length > 0}
 			<svg
 				class="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
@@ -241,7 +329,7 @@
 					<path
 						d={p.d}
 						fill="none"
-						stroke={p.stroke}
+						stroke={isActive ? 'var(--border-ink)' : 'var(--border-soft)'}
 						stroke-width={p.strokeWidth}
 						stroke-linecap="round"
 						stroke-linejoin="round"
@@ -253,13 +341,13 @@
 		<!-- Bird Mascot Perch Anchor (top-right corner of card) -->
 		<div
 			bind:this={perchEl}
-			data-bird-perch={index}
+			data-bird-perch={effectiveKey}
 			class="pointer-events-none absolute -top-3.5 right-4 w-6 h-6 flex items-center justify-center"
 			aria-hidden="true"
 		>
 			{#if isStaticMascot && isActive}
 				<span
-					class="w-2.5 h-2.5 rounded-full bg-[var(--accent-scarlet)] border border-[#1C1917]"
+					class="w-2.5 h-2.5 rounded-full bg-[var(--accent-scarlet)] border border-[var(--border-ink)]"
 					title="Focused card"
 				></span>
 			{/if}
@@ -268,33 +356,33 @@
 		<!-- Header Row -->
 		<div class="relative flex flex-wrap items-center justify-between gap-2 mb-3">
 			<div class="flex flex-wrap items-center gap-2 min-w-0">
-				<h3 class="font-editorial text-lg sm:text-xl font-semibold text-[#1C1917] leading-snug">
+				<h3 class="font-editorial text-lg sm:text-xl font-semibold text-[var(--ink)] leading-snug">
 					{spec.title ?? `Exercise #${index + 1}`}
 				</h3>
 				<span
-					class="font-ui text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded border border-[#292524]/30 bg-[#F3EFE4] text-[#57534E] shrink-0"
+					class="font-ui text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded border border-[var(--border-soft)] bg-[var(--card-muted)] text-[var(--ink-muted)] shrink-0"
 				>
 					{modeLabel}
 				</span>
 				{#if spec.voicing === 'smooth'}
 					<span
-						class="font-ui text-[11px] font-medium px-1.5 py-0.5 rounded border border-[#D6D0C4] bg-[#FAF7F0] text-[#57534E]"
+						class="font-ui text-[11px] font-medium px-1.5 py-0.5 rounded border border-[var(--border-soft)] bg-[var(--paper-bg)] text-[var(--ink-muted)]"
 					>
 						Smooth Voicing
 					</span>
 				{/if}
 				{#if spec.match === 'pcset' && spec.user.length > 0}
 					<span
-						class="font-ui text-[11px] font-medium px-1.5 py-0.5 rounded border border-[#D6D0C4] bg-[#FAF7F0] text-[#57534E]"
+						class="font-ui text-[11px] font-medium px-1.5 py-0.5 rounded border border-[var(--border-soft)] bg-[var(--paper-bg)] text-[var(--ink-muted)]"
 					>
 						Any Inversion
 					</span>
 				{/if}
 				{#if spec.scale}
 					<span
-						class="font-ui text-[11px] font-medium px-1.5 py-0.5 rounded border border-[#D6D0C4] bg-[#FAF7F0] text-[#57534E]"
+						class="font-ui text-[11px] font-medium px-1.5 py-0.5 rounded border border-[var(--border-soft)] bg-[var(--paper-bg)] text-[var(--ink-muted)]"
 					>
-						Scale: {spec.scale.name}
+						Scale: {formatChordLabel(spec.scale.name)}
 					</span>
 				{/if}
 			</div>
@@ -302,44 +390,61 @@
 			<div class="flex items-center gap-2 shrink-0">
 				{#if spec.detect && isActive}
 					<span
-						class="font-chord text-xs font-semibold px-2.5 py-0.5 rounded border border-[#292524] bg-[#F7EFE8] text-[#1C1917]"
+						class="font-chord text-xs font-semibold px-2.5 py-0.5 rounded border border-[var(--border-ink)] bg-[var(--paper-blush)] text-[var(--ink)]"
 						aria-live="polite"
 					>
-						Detected: {midiStore.detectedChord}
+						Detected: {formatChordLabel(midiStore.detectedChord)}
 					</span>
+				{/if}
+
+				{#if chatMode && isActive && spec.user.length > 0 && !isCompleted && (phase === 'awaiting-demo' || phase === 'user-awaiting')}
+					<button
+						type="button"
+						onclick={handleSkipCard}
+						title="Skip this exercise and stage it for the tutor"
+						class="font-ui text-xs font-medium px-2 py-0.5 rounded border border-[var(--border-soft)] bg-[var(--card-bg)] text-[var(--ink-muted)] hover:border-[var(--border-ink)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+					>
+						Skip
+					</button>
 				{/if}
 
 				{#if spec.user.length > 0 && (isCompleted || currentStepIdx > 0 || phase === 'user-awaiting')}
 					<button
 						type="button"
 						onclick={handleResetCard}
-						class="font-ui text-xs font-medium px-2 py-0.5 rounded border border-[#D6D0C4] bg-[#FFFDF8] text-[#57534E] hover:border-[#1C1917] hover:text-[#1C1917] transition-colors cursor-pointer"
+						class="font-ui text-xs font-medium px-2 py-0.5 rounded border border-[var(--border-soft)] bg-[var(--card-bg)] text-[var(--ink-muted)] hover:border-[var(--border-ink)] hover:text-[var(--ink)] transition-colors cursor-pointer"
 					>
 						Reset
 					</button>
 				{/if}
 
-				{#if isCompleted}
+				{#if isSkipped}
 					<span
-						class="font-ui text-xs font-semibold px-2.5 py-0.5 rounded border border-[#15803D] bg-[#DCFCE7] text-[#15803D]"
+						class="font-ui text-xs font-semibold px-2.5 py-0.5 rounded border border-[var(--border-soft)] bg-[var(--card-muted)] text-[var(--ink-muted)]"
+					>
+						Skipped
+					</span>
+				{:else if isCompleted}
+					<span
+						class="font-ui text-xs font-semibold px-2.5 py-0.5 rounded border border-[var(--match-fg)] bg-[var(--match-bg)] text-[var(--match-fg)]"
 					>
 						Completed ✓
 					</span>
 				{:else if spec.mode === 'free'}
 					<span
-						class="font-ui text-xs font-semibold px-2.5 py-0.5 rounded border border-[#292524]/40 bg-[#F7EFE8] text-[#1C1917]"
+						class="font-ui text-xs font-semibold px-2.5 py-0.5 rounded border border-[var(--border-soft)] bg-[var(--paper-blush)] text-[var(--ink)]"
 					>
 						{isActive ? 'Free Play' : 'Click to play'}
 					</span>
 				{:else if spec.tutor.length > 0 && spec.user.length === 0 && isListened}
 					<span
-						class="font-ui text-xs font-semibold px-2.5 py-0.5 rounded border border-[#2563EB]/40 bg-[#DBEAFE] text-[#2563EB]"
+						class="font-ui text-xs font-semibold px-2.5 py-0.5 rounded border border-[var(--live-fg)]/40 bg-[var(--live-bg)] text-[var(--live-fg)]"
 					>
 						Listened ✓
 					</span>
 				{:else if isActive}
 					<span
-						class="font-ui text-xs font-semibold px-2.5 py-0.5 rounded border border-[#1C1917] bg-[#1C1917] text-[#FFFDF8] flex items-center gap-1.5"
+						class="font-ui text-xs font-semibold px-2.5 py-0.5 rounded border border-[var(--border-ink)] bg-[var(--ink)] text-[var(--ink-inverse)] flex items-center gap-1.5"
 					>
 						<span
 							class="inline-block w-1.5 h-1.5 rounded-full {phase === 'user-awaiting'
@@ -357,7 +462,7 @@
 						{/if}
 					</span>
 				{:else}
-					<span class="font-ui text-xs text-[#57534E] px-2 py-0.5">
+					<span class="font-ui text-xs text-[var(--ink-muted)] px-2 py-0.5">
 						Click to focus
 					</span>
 				{/if}
@@ -367,17 +472,17 @@
 		<!-- Flow B Gated Call-to-Action Banner for awaiting-demo -->
 		{#if spec.tutor.length > 0 && phase === 'awaiting-demo'}
 			<div
-				class="mb-3.5 flex flex-wrap items-center justify-between gap-2.5 rounded border border-[#D6D0C4] bg-[#F7EFE8] px-3 py-2"
+				class="mb-3.5 flex flex-wrap items-center justify-between gap-2.5 rounded border border-[var(--border-soft)] bg-[var(--paper-blush)] px-3 py-2"
 			>
 				<div class="flex flex-wrap items-center gap-2">
 					<button
 						type="button"
 						onclick={handleToggleTutor}
-						class="font-ui text-xs font-semibold px-3 py-1.5 rounded border border-[#1C1917] bg-[var(--accent-scarlet)] text-[#FFFDF8] hover:bg-[var(--accent-scarlet-hover)] transition-colors cursor-pointer"
+						class="font-ui text-xs font-semibold px-3 py-1.5 rounded border border-[var(--border-ink)] bg-[var(--accent-scarlet)] text-[var(--accent-on-scarlet)] hover:bg-[var(--accent-scarlet-hover)] transition-colors cursor-pointer"
 					>
 						▶ Play Demo
 					</button>
-					<span class="font-ui text-xs text-[#57534E]">
+					<span class="font-ui text-xs text-[var(--ink-muted)]">
 						{#if spec.user.length > 0}
 							Listen to the demo first — targets unlock as soon as playback finishes.
 						{:else}
@@ -389,7 +494,7 @@
 					<button
 						type="button"
 						onclick={handleSkipDemo}
-						class="font-ui text-xs font-medium text-[#57534E] underline underline-offset-2 hover:text-[#1C1917] cursor-pointer"
+						class="font-ui text-xs font-medium text-[var(--ink-muted)] underline underline-offset-2 hover:text-[var(--ink)] cursor-pointer"
 					>
 						Skip Demo
 					</button>
@@ -406,28 +511,28 @@
 							<button
 								type="button"
 								onclick={handleToggleTutor}
-								class="font-ui text-xs font-semibold px-2.5 py-1 rounded border border-[#1C1917] transition-colors cursor-pointer shrink-0 {isTutorPlaying
+								class="font-ui text-xs font-semibold px-2.5 py-1 rounded border border-[var(--border-ink)] transition-colors cursor-pointer shrink-0 {isTutorPlaying
 									? 'bg-[#2563EB] text-white border-[#1D4ED8]'
-									: 'bg-[#FFFDF8] text-[#1C1917] hover:bg-[#DBEAFE]'}"
+									: 'bg-[var(--card-bg)] text-[var(--ink)] hover:bg-[var(--live-bg)]'}"
 							>
 								{isTutorPlaying ? '■ Stop' : '↻ Replay Demo'}
 							</button>
 						{/if}
-						<span class="font-ui text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+						<span class="font-ui text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
 							Tutor:
 						</span>
 						<div class="flex flex-wrap items-center gap-1.5">
 							{#each spec.tutor as step, i}
-								{@const playingThis = isTutorPlaying && worksheetStore.tutorStepIndex === i}
+								{@const playingThis = isTutorPlaying && tutorStepIndex === i}
 								{#if i > 0}
-									<span class="text-[#57534E] text-xs select-none">→</span>
+									<span class="text-[var(--ink-muted)] text-xs select-none">→</span>
 								{/if}
 								<span
-									class="font-chord text-xs sm:text-sm font-medium px-2 py-0.5 rounded border transition-colors {playingThis
-										? 'bg-[#DBEAFE] text-[#2563EB] border-[#2563EB] font-bold'
-										: 'bg-[#FFFDF8] text-[#1C1917] border-[#D6D0C4]'}"
+									class="font-chord text-sm font-semibold px-2.5 py-0.5 rounded border transition-colors {playingThis
+										? 'bg-[var(--live-bg)] text-[var(--live-fg)] border-[var(--live-fg)] font-bold'
+										: 'bg-[var(--card-bg)] text-[var(--ink)] border-[var(--border-soft)]'}"
 								>
-									{step.symbol}
+									{formatChordLabel(step.symbol)}
 								</span>
 							{/each}
 						</div>
@@ -437,25 +542,25 @@
 				{#if spec.user.length > 0}
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div class="flex flex-wrap items-center gap-2">
-							<span class="font-ui text-xs font-semibold uppercase tracking-wider text-[#57534E]">
+							<span class="font-ui text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
 								Play:
 							</span>
 							<div class="flex flex-wrap items-center gap-1.5">
 								{#each spec.user as step, i}
-									{@const stepDone = isCompleted || i < currentStepIdx}
+									{@const stepDone = (isCompleted && !isSkipped) || i < currentStepIdx}
 									{@const stepCurrent = !isCompleted && i === currentStepIdx}
 									{@const stepLocked = phase === 'awaiting-demo' || phase === 'tutor-playing'}
 									{@const stepFlash = isCelebrating && stepCurrent}
 									{#if i > 0}
-										<span class="text-[#57534E] text-xs select-none">→</span>
+										<span class="text-[var(--ink-muted)] text-xs select-none">→</span>
 									{/if}
 									<span
-										class="font-chord text-xs sm:text-sm font-medium px-2.5 py-0.5 rounded transition-colors {stepDone ||
+										class="font-chord text-sm font-semibold px-2.5 py-0.5 rounded transition-colors {stepDone ||
 										stepFlash
-											? 'bg-[#DCFCE7] text-[#15803D] border border-[#15803D] font-semibold'
+											? 'bg-[var(--match-bg)] text-[var(--match-fg)] border border-[var(--match-fg)]'
 											: stepCurrent && !stepLocked
-												? 'bg-[#FFEDD5] text-[#EA580C] border-2 border-[#EA580C] font-bold'
-												: 'bg-[#FFFDF8] text-[#57534E] border border-[#D6D0C4] opacity-75'}"
+												? 'bg-[var(--target-bg)] text-[var(--target-fg)] border-2 border-[var(--target-fg)] font-bold'
+												: 'bg-[var(--card-bg)] text-[var(--ink-muted)] border border-[var(--border-soft)] opacity-75'}"
 									>
 										{#if stepDone}✓ {/if}{formatUserStepLabel(step, i)}
 									</span>
@@ -468,8 +573,8 @@
 								type="button"
 								onclick={handleToggleHint}
 								class="font-ui text-xs font-semibold px-2.5 py-1 rounded border transition-colors cursor-pointer {isRevealed
-									? 'border-[#EA580C] bg-[#FFEDD5] text-[#EA580C]'
-									: 'border-[#1C1917] bg-[#FFFDF8] text-[#1C1917] hover:bg-[#F7EFE8]'}"
+									? 'border-[var(--target-fg)] bg-[var(--target-bg)] text-[var(--target-fg)]'
+									: 'border-[var(--border-ink)] bg-[var(--card-bg)] text-[var(--ink)] hover:bg-[var(--paper-blush)]'}"
 							>
 								{isRevealed ? 'Hide Hint' : 'Hint / Reveal'}
 							</button>
@@ -480,7 +585,7 @@
 		{/if}
 
 		<!-- Interactive 2-Octave Multi-Layer Piano -->
-		<div class="rounded border border-[#1C1917] bg-[#1C1917] p-1 overflow-hidden">
+		<div class="rounded border border-[var(--border-ink)] bg-[var(--piano-frame)] p-1 overflow-hidden">
 			<Piano2Octave
 				{targetNotes}
 				{liveNotes}
@@ -489,38 +594,38 @@
 				{rootPitchClass}
 				minMidi={spec.minMidi}
 				{uiStyle}
-				cardSeed={index + 1}
+				cardSeed={cardSeedNumber % 10000}
 				onNoteOn={handleKeyDown}
 				onNoteOff={handleKeyUp}
 			/>
 		</div>
 
 		<!-- Footer Legend -->
-		<div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
+		<div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
 			<div class="flex flex-wrap items-center gap-3.5">
 				{#if spec.mode !== 'free'}
 					<span class="inline-flex items-center gap-1.5">
-						<span class="w-2.5 h-2.5 rounded-full bg-[#FB923C] border border-[#1C1917]"></span>
+						<span class="w-2.5 h-2.5 rounded-full bg-[#FB923C] border border-[var(--border-ink)]"></span>
 						Target
 					</span>
 				{/if}
 				<span class="inline-flex items-center gap-1.5">
-					<span class="w-2.5 h-2.5 rounded-full bg-[#3B82F6] border border-[#1C1917]"></span>
+					<span class="w-2.5 h-2.5 rounded-full bg-[#3B82F6] border border-[var(--border-ink)]"></span>
 					Played / Demo
 				</span>
 				{#if spec.mode !== 'free'}
 					<span class="inline-flex items-center gap-1.5">
-						<span class="w-2.5 h-2.5 rounded-full bg-[#16A34A] border border-[#1C1917]"></span>
+						<span class="w-2.5 h-2.5 rounded-full bg-[#16A34A] border border-[var(--border-ink)]"></span>
 						Matched
 					</span>
 				{/if}
 				<span class="inline-flex items-center gap-1.5">
-					<span class="w-2.5 h-2.5 rounded-full border-2 border-[#1C1917] bg-transparent"></span>
+					<span class="w-2.5 h-2.5 rounded-full border-2 border-[var(--border-ink)] bg-transparent"></span>
 					Root
 				</span>
 				{#if spec.scale}
 					<span class="inline-flex items-center gap-1.5">
-						<span class="w-2 h-2 rounded-full bg-[#78716C]/70"></span>
+						<span class="w-2 h-2 rounded-full bg-[var(--scale-ink)]"></span>
 						In Scale
 					</span>
 				{/if}
@@ -528,12 +633,12 @@
 
 			{#if isActive && captureConfig.mouseLatch && captureConfig.mode === 'held'}
 				<div class="flex items-center gap-2">
-					<span class="text-[#57534E]">Latch ON · Click Clear or complete chord to release</span>
+					<span class="text-[var(--ink-muted)]">Latch ON · Click Clear or complete chord to release</span>
 					{#if rawDown.size > 0}
 						<button
 							type="button"
 							onclick={handleClearLatched}
-							class="font-ui text-xs font-semibold px-2 py-0.5 rounded border border-[#1C1917] bg-[#FFFDF8] text-[#1C1917] hover:bg-[#F3EFE4] cursor-pointer"
+							class="font-ui text-xs font-semibold px-2 py-0.5 rounded border border-[var(--border-ink)] bg-[var(--card-bg)] text-[var(--ink)] hover:bg-[var(--card-muted)] cursor-pointer"
 						>
 							Clear ({rawDown.size})
 						</button>

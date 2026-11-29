@@ -32,7 +32,10 @@
 		"vitest": "^5.1.2"
 	},
 	"dependencies": {
+		"@ai-sdk/openai-compatible": "^3.0.96",
+		"@ai-sdk/svelte": "^5.0.184",
 		"@humanspeak/svelte-markdown": "^2.3.0",
+		"ai": "^7.0.184",
 		"marked": "^18.3.0",
 		"roughjs": "^4.6.6",
 		"smplr": "^1.2.1",

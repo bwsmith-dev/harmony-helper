@@ -43,6 +43,23 @@ export function midiToChroma(midi: number): number {
 }
 
 /**
+ * Display-only helper that renders `#` as `♯` and note/extension-accidental `b` as `♭`
+ * without mutating underlying DSL strings or touching `b` inside words like `sub`.
+ */
+export function formatChordLabel(symbol: string): string {
+	if (!symbol) return symbol;
+	return (
+		symbol
+			// All sharps become ♯
+			.replace(/#/g, '♯')
+			// Flat accidental after note letter at start, whitespace, `(`, `[`, `·`, `/`, or `,`
+			.replace(/(^|[\s([·/,])([A-G])b/g, '$1$2♭')
+			// Flat extensions like b5, b9, b11, b13 (not followed by another digit)
+			.replace(/b(5|9|11|13)(?!\d)/g, '♭$1')
+	);
+}
+
+/**
  * Parses optional YAML frontmatter at the top of a worksheet markdown file.
  * Strips the frontmatter block from `body` so prose renderers never show raw `---`.
  */
@@ -802,9 +819,71 @@ export function parseChordbookBlock(raw: string): ChordbookSpec {
 	};
 }
 
-export function segmentMarkdown(markdown: string): Segment[] {
+/**
+ * Detects an unclosed trailing ```chordbook fence when streaming LLM output.
+ * Returns the character index where the unclosed opening fence starts, or -1 if none.
+ */
+function findUnclosedChordbookFenceStart(body: string): number {
+	const lines = body.split(/\r?\n/);
+	let offset = 0;
+	let inFence = false;
+	let fenceChar = '';
+	let fenceLen = 0;
+	let fenceLang = '';
+	let fenceStartOffset = -1;
+
+	for (let i = 0; i < lines.length; i++) {
+		const line = lines[i];
+		const trimmed = line.trim();
+
+		if (!inFence) {
+			const openMatch = trimmed.match(/^(`{3,}|~{3,})(.*)$/);
+			if (openMatch) {
+				inFence = true;
+				fenceChar = openMatch[1][0];
+				fenceLen = openMatch[1].length;
+				fenceLang = openMatch[2].trim().toLowerCase().split(/\s+/)[0] ?? '';
+				fenceStartOffset = offset;
+			}
+		} else {
+			const closeRe = new RegExp(`^${fenceChar === '`' ? '`' : '~'}{${fenceLen},}\\s*$`);
+			if (closeRe.test(trimmed)) {
+				inFence = false;
+				fenceLang = '';
+				fenceStartOffset = -1;
+			}
+		}
+
+		// Advance offset past this line + newline length in original string
+		offset += line.length;
+		if (body[offset] === '\r') offset++;
+		if (body[offset] === '\n') offset++;
+	}
+
+	if (inFence && fenceLang === 'chordbook' && fenceStartOffset >= 0) {
+		return fenceStartOffset;
+	}
+	return -1;
+}
+
+export function segmentMarkdown(
+	markdown: string,
+	options?: { streaming?: boolean }
+): Segment[] {
 	const { body } = parseFrontmatter(markdown);
-	const tokens = marked.lexer(body);
+
+	let completedBody = body;
+	let hasPendingChordbook = false;
+
+	if (options?.streaming) {
+		const pendingStart = findUnclosedChordbookFenceStart(body);
+		if (pendingStart !== -1) {
+			completedBody = body.slice(0, pendingStart);
+			hasPendingChordbook = true;
+		}
+	}
+
+	const tokens = marked.lexer(completedBody);
 	const segments: Segment[] = [];
 	let markdownBuffer = '';
 	let cardIndex = 0;
@@ -838,5 +917,13 @@ export function segmentMarkdown(markdown: string): Segment[] {
 	}
 
 	flushMarkdown();
+
+	if (hasPendingChordbook) {
+		segments.push({
+			kind: 'chordbook-pending',
+			id: 'pending-chordbook'
+		});
+	}
+
 	return segments;
 }
