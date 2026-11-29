@@ -102,6 +102,40 @@ export function getServerAIStatus(): { hasServerKey: boolean; defaultModel: stri
 	};
 }
 
+export function resolveOpenRouterKeyConfig(
+	profile?: Partial<AIProviderProfile> | null
+): { supported: true; baseURL: string; apiKey: string } | { supported: false; reason?: string } {
+	const kind = profile?.kind ?? 'server-env';
+	if (kind === 'local') {
+		return { supported: false };
+	}
+
+	const envKey = readServerEnvVar('OPENROUTER_API_KEY');
+	const envBase = readServerEnvVar('OPENROUTER_BASE_URL') || DEFAULT_OPENROUTER_BASE_URL;
+
+	if (kind === 'server-env') {
+		if (!envBase.toLowerCase().includes('openrouter.ai')) {
+			return { supported: false };
+		}
+		if (!envKey) {
+			return { supported: false, reason: 'No server OPENROUTER_API_KEY configured.' };
+		}
+		return { supported: true, baseURL: envBase, apiKey: envKey };
+	}
+
+	const baseURL = profile?.baseURL?.trim() || DEFAULT_OPENROUTER_BASE_URL;
+	if (!baseURL.toLowerCase().includes('openrouter.ai')) {
+		return { supported: false };
+	}
+
+	const effectiveKey = profile?.apiKey?.trim() || envKey;
+	if (!effectiveKey) {
+		return { supported: false, reason: 'OpenRouter API key is not configured.' };
+	}
+
+	return { supported: true, baseURL, apiKey: effectiveKey };
+}
+
 export function resolveProviderConfig(
 	profile?: Partial<AIProviderProfile> | null
 ): ResolvedProviderConfig {

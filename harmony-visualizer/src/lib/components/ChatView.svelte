@@ -6,6 +6,8 @@
 	import ChatMessage from '#lib/components/ChatMessage.svelte';
 	import CompetencyDrawer from '#lib/components/CompetencyDrawer.svelte';
 	import CompileModal from '#lib/components/CompileModal.svelte';
+	import OpenRouterUsageBadge from '#lib/components/OpenRouterUsageBadge.svelte';
+	import { aiUsageStore } from '#lib/engine/aiUsage.svelte.ts';
 	import { chatStore } from '#lib/engine/chats.svelte.ts';
 	import { midiStore } from '#lib/engine/midi.svelte.ts';
 	import { formatChordLabel } from '#lib/engine/music.ts';
@@ -55,6 +57,7 @@
 				} else if (messages.length > 0) {
 					void chatStore.saveActiveChat(messages);
 				}
+				aiUsageStore.scheduleRefresh(600);
 			}
 		});
 	}
@@ -72,6 +75,16 @@
 				chat = createChatInstance();
 			});
 		}
+	});
+
+	// Refresh OpenRouter usage badge when ChatView mounts or active profile credentials change
+	$effect(() => {
+		const prof = preferences.activeAIProfile;
+		const _deps = [prof.id, prof.kind, prof.baseURL, prof.apiKey, preferences.hasServerKey];
+		void _deps;
+		untrack(() => {
+			void aiUsageStore.refresh(prof);
+		});
 	});
 
 	// Debounced (400ms) free-play chord trail capture on active `mode: free` card in latest turn
@@ -257,6 +270,9 @@
 						⚙
 					</button>
 				</div>
+
+				<!-- OpenRouter Usage Monitor Pill + Popover -->
+				<OpenRouterUsageBadge />
 
 				<!-- Knowledge Profile Drawer Trigger -->
 				<button

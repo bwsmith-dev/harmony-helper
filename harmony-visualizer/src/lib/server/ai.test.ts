@@ -29,8 +29,10 @@ vi.mock('ai', async (importOriginal) => {
 });
 
 import { POST as testPOST } from '../../routes/api/ai/test/+server';
+import { POST as usagePOST } from '../../routes/api/ai/usage/+server';
 import { POST as chatPOST } from '../../routes/api/chat/+server';
 import { POST as compilePOST } from '../../routes/api/compile/+server';
+import { formatUsd } from '../engine/aiUsage.svelte';
 
 describe('AI Provider Options & Reasoning Effort', () => {
 	it('keys buildProviderOptions under exact PROVIDER_NAME and omits default/invalid values', () => {
@@ -328,5 +330,132 @@ describe('Default AI Profiles & LocalStorage Migration', () => {
 		// New starter presets are also available alongside preserved user profiles
 		expect(migrated.profiles.some((p) => p.id === 'openrouter-haiku')).toBe(true);
 		expect(migrated.profiles.some((p) => p.id === 'openrouter-deepseek')).toBe(true);
+	});
+});
+
+describe('OpenRouter Usage Monitor (/api/ai/usage)', () => {
+	it('returns supported=false without calling upstream for Local providers', async () => {
+		const mockFetch = vi.fn();
+		const req = new Request('http://localhost/api/ai/usage', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				provider: {
+					kind: 'local',
+					baseURL: 'http://localhost:1234/v1',
+					model: 'qwen2.5-7b'
+				}
+			})
+		});
+
+		const res = await usagePOST({
+			request: req,
+			fetch: mockFetch
+		} as unknown as Parameters<typeof usagePOST>[0]);
+
+		expect(res.status).toBe(200);
+		expect(mockFetch).not.toHaveBeenCalled();
+		const body = (await res.json()) as { supported: boolean; usage: number | null };
+		expect(body.supported).toBe(false);
+		expect(body.usage).toBeNull();
+	});
+
+	it('fetches OpenRouter /api/v1/key with Bearer auth and parses spend and limits', async () => {
+		const mockFetch = vi.fn().mockResolvedValue(
+			new Response(
+				JSON.stringify({
+					data: {
+						label: 'sk-or-v1-demo',
+						usage: 0.0042,
+						usage_daily: 0.0021,
+						usage_weekly: 0.0042,
+						usage_monthly: 0.0042,
+						limit: 10,
+						limit_remaining: 9.9958,
+						is_free_tier: false
+					}
+				}),
+				{ status: 200, headers: { 'Content-Type': 'application/json' } }
+			)
+		);
+
+		const req = new Request('http://localhost/api/ai/usage', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				provider: {
+					kind: 'openrouter',
+					baseURL: 'https://openrouter.ai/api/v1',
+					apiKey: 'sk-or-test-key',
+					model: 'anthropic/claude-haiku-5.5'
+				}
+			})
+		});
+
+		const res = await usagePOST({
+			request: req,
+			fetch: mockFetch
+		} as unknown as Parameters<typeof usagePOST>[0]);
+
+		expect(res.status).toBe(200);
+		expect(mockFetch).toHaveBeenCalledTimes(1);
+		expect(mockFetch.mock.calls[0][0]).toBe('https://openrouter.ai/api/v1/key');
+		expect((mockFetch.mock.calls[0][1] as RequestInit).headers).toEqual({
+			Authorization: 'Bearer sk-or-test-key'
+		});
+
+		const body = (await res.json()) as {
+			supported: boolean;
+			usage: number;
+			usageDaily: number;
+			limit: number;
+			limitRemaining: number;
+			label: string;
+		};
+		expect(body.supported).toBe(true);
+		expect(body.usage).toBeCloseTo(0.0042);
+		expect(body.usageDaily).toBeCloseTo(0.0021);
+		expect(body.limit).toBe(10);
+		expect(body.limitRemaining).toBeCloseTo(9.9958);
+		expect(body.label).toBe('sk-or-v1-demo');
+	});
+
+	it('returns formatted error status when OpenRouter rejects the key', async () => {
+		const mockFetch = vi.fn().mockResolvedValue(
+			new Response(JSON.stringify({ error: { message: '401 Unauthorized' } }), {
+				status: 401,
+				headers: { 'Content-Type': 'application/json' }
+			})
+		);
+
+		const req = new Request('http://localhost/api/ai/usage', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				provider: {
+					kind: 'openrouter',
+					baseURL: 'https://openrouter.ai/api/v1',
+					apiKey: 'sk-or-bad-key'
+				}
+			})
+		});
+
+		const res = await usagePOST({
+			request: req,
+			fetch: mockFetch
+		} as unknown as Parameters<typeof usagePOST>[0]);
+
+		expect(res.status).toBe(401);
+		const body = (await res.json()) as { supported: boolean; error?: string };
+		expect(body.supported).toBe(true);
+		expect(body.error).toContain('Authentication failed (401)');
+	});
+
+	it('formats micro-dollar and dollar USD amounts cleanly', () => {
+		expect(formatUsd(0, true)).toBe('$0.00');
+		expect(formatUsd(0.0021, true)).toBe('$0.0021');
+		expect(formatUsd(0.125, true)).toBe('$0.125');
+		expect(formatUsd(10, true)).toBe('$10.00');
+		expect(formatUsd(null)).toBe('—');
 	});
 });

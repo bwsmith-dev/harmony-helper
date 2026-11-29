@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { CHORDBOOK_SPEC } from '#lib/chordbookSpec.ts';
+	import OpenRouterUsageBadge from '#lib/components/OpenRouterUsageBadge.svelte';
+	import { aiUsageStore } from '#lib/engine/aiUsage.svelte.ts';
 	import {
 		DEFAULT_OPENROUTER_MODEL,
 		preferences
@@ -37,6 +39,7 @@
 		if (open) {
 			selectedId = preferences.activeAIProfileId;
 			testResult = null;
+			void aiUsageStore.refresh(preferences.activeAIProfile);
 		}
 	});
 
@@ -127,6 +130,7 @@
 					ok: true,
 					message: `Connected to ${data.model ?? editingProfile.model} — replied "${data.reply ?? 'OK'}".`
 				};
+				aiUsageStore.scheduleRefresh(500, editingProfile);
 			} else {
 				testResult = {
 					ok: false,
@@ -248,6 +252,8 @@
 							{preferences.hasServerKey ? 'Configured' : 'Not set'}
 						</span>
 					</div>
+
+					<OpenRouterUsageBadge variant="inline" />
 				</div>
 
 				<!-- Right: Selected Profile Editor -->

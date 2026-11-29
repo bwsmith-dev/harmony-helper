@@ -165,3 +165,17 @@ export interface SavedChatSummary {
 	messageCount: number;
 	compiledWorksheetPath?: string;
 }
+
+export interface OpenRouterUsageInfo {
+	supported: boolean;
+	usage: number | null;
+	usageDaily: number | null;
+	usageWeekly: number | null;
+	usageMonthly: number | null;
+	limit: number | null;
+	limitRemaining: number | null;
+	isFreeTier: boolean;
+	label: string | null;
+	checkedAt: number;
+	error?: string;
+}

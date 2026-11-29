@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { UIMessage } from 'ai';
+	import { aiUsageStore } from '#lib/engine/aiUsage.svelte.ts';
 	import { chatStore } from '#lib/engine/chats.svelte.ts';
 	import { libraryStore } from '#lib/engine/library.svelte.ts';
 	import { preferences } from '#lib/engine/preferences.svelte.ts';
@@ -129,6 +130,7 @@
 			statusText = repaired
 				? 'Saved! (1 chordbook block was auto-repaired during validation.)'
 				: 'Saved! All chordbook blocks passed validation.';
+			aiUsageStore.scheduleRefresh(600);
 		} catch (err) {
 			clearTimeout(stageTimer);
 			stage = 'error';
