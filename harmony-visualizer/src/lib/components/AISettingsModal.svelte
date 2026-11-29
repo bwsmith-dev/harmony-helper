@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { CHORDBOOK_SPEC } from '#lib/chordbookSpec.ts';
-	import { preferences } from '#lib/engine/preferences.svelte.ts';
-	import type { AIProviderKind } from '#lib/types.ts';
+	import {
+		DEFAULT_OPENROUTER_MODEL,
+		preferences
+	} from '#lib/engine/preferences.svelte.ts';
+	import type { AIProviderKind, ReasoningEffort } from '#lib/types.ts';
 
 	interface Props {
 		open: boolean;
@@ -11,10 +14,18 @@
 	let { open, onClose }: Props = $props();
 
 	const OPENROUTER_MODEL_PRESETS = [
-		'google/gemini-2.5-flash',
-		'anthropic/claude-sonnet-4',
-		'openai/gpt-4.1-mini',
-		'deepseek/deepseek-r1'
+		'deepseek/deepseek-v4.1-flash',
+		'anthropic/claude-haiku-5.5',
+		'openai/gpt-6.1-terra',
+		'openai/gpt-6-luna',
+		'anthropic/claude-sonnet-5.5'
+	];
+
+	const REASONING_EFFORT_OPTIONS: Array<{ value: ReasoningEffort; label: string }> = [
+		{ value: 'default', label: 'Default (Provider)' },
+		{ value: 'low', label: 'Low (Fast / Cheap)' },
+		{ value: 'medium', label: 'Medium' },
+		{ value: 'high', label: 'High' }
 	];
 
 	let selectedId = $state<string>(preferences.activeAIProfileId);
@@ -33,11 +44,7 @@
 		preferences.aiProfiles.find((p) => p.id === selectedId) ?? preferences.activeAIProfile
 	);
 
-	const isBuiltIn = $derived(
-		editingProfile.id === 'server-env' ||
-			editingProfile.id === 'openrouter' ||
-			editingProfile.id === 'local'
-	);
+	const isBuiltIn = $derived(editingProfile.id === 'server-env' || editingProfile.id === 'local');
 
 	function selectProfile(id: string) {
 		selectedId = id;
@@ -51,7 +58,8 @@
 			kind: 'openrouter',
 			baseURL: 'https://openrouter.ai/api/v1',
 			apiKey: '',
-			model: preferences.serverDefaultModel
+			model: preferences.serverDefaultModel || DEFAULT_OPENROUTER_MODEL,
+			reasoningEffort: 'low'
 		});
 		selectedId = created.id;
 		testResult = null;
@@ -79,17 +87,22 @@
 				kind,
 				baseURL: editingProfile.baseURL.includes('openrouter.ai')
 					? 'http://localhost:1234/v1'
-					: editingProfile.baseURL
+					: editingProfile.baseURL,
+				reasoningEffort: 'default'
 			});
 		} else if (kind === 'openrouter') {
 			preferences.updateAIProfile(editingProfile.id, {
 				kind,
 				baseURL: editingProfile.baseURL.includes('localhost')
 					? 'https://openrouter.ai/api/v1'
-					: editingProfile.baseURL
+					: editingProfile.baseURL,
+				reasoningEffort: editingProfile.reasoningEffort === 'default' ? 'low' : editingProfile.reasoningEffort
 			});
 		} else {
-			preferences.updateAIProfile(editingProfile.id, { kind });
+			preferences.updateAIProfile(editingProfile.id, {
+				kind,
+				reasoningEffort: editingProfile.reasoningEffort === 'default' ? 'low' : editingProfile.reasoningEffort
+			});
 		}
 		testResult = null;
 	}
@@ -323,7 +336,7 @@
 
 						<div>
 							<label class="block font-ui text-xs font-semibold text-[var(--ink)] mb-1" for="ai-prof-key">
-								API Key {editingProfile.kind === 'local' ? '(optional for local servers)' : '(stored locally in browser)'}
+								API Key {editingProfile.kind === 'local' ? '(optional for local servers)' : '(stored locally; leave blank to use server .env key)'}
 							</label>
 							<input
 								id="ai-prof-key"
@@ -333,7 +346,7 @@
 									preferences.updateAIProfile(editingProfile.id, {
 										apiKey: (e.currentTarget as HTMLInputElement).value
 									})}
-								placeholder={editingProfile.kind === 'local' ? 'Leave blank if not required' : 'sk-or-v1-...'}
+								placeholder={editingProfile.kind === 'local' ? 'Leave blank if not required' : 'sk-or-v1-... (or leave blank for .env)'}
 								autocomplete="off"
 								class="w-full font-code text-xs px-2.5 py-1.5 rounded border border-[var(--border-ink)] bg-[var(--paper-bg)] text-[var(--ink)] focus:outline-none"
 							/>
@@ -356,7 +369,7 @@
 								preferences.updateAIProfile(editingProfile.id, {
 									model: (e.currentTarget as HTMLInputElement).value
 								})}
-							placeholder="google/gemini-2.5-flash"
+							placeholder={DEFAULT_OPENROUTER_MODEL}
 							class="w-full font-code text-xs px-2.5 py-1.5 rounded border border-[var(--border-ink)] bg-[var(--paper-bg)] text-[var(--ink)] focus:outline-none"
 						/>
 						{#if editingProfile.kind !== 'local'}
@@ -376,6 +389,28 @@
 								{/each}
 							</div>
 						{/if}
+					</div>
+
+					<div>
+						<label class="block font-ui text-xs font-semibold text-[var(--ink)] mb-1" for="ai-prof-reasoning">
+							Reasoning Effort
+						</label>
+						<select
+							id="ai-prof-reasoning"
+							value={editingProfile.reasoningEffort}
+							onchange={(e) =>
+								preferences.updateAIProfile(editingProfile.id, {
+									reasoningEffort: (e.currentTarget as HTMLSelectElement).value as ReasoningEffort
+								})}
+							class="w-full font-ui text-xs px-2.5 py-1.5 rounded border border-[var(--border-ink)] bg-[var(--paper-bg)] text-[var(--ink)] cursor-pointer focus:outline-none"
+						>
+							{#each REASONING_EFFORT_OPTIONS as opt (opt.value)}
+								<option value={opt.value}>{opt.label}</option>
+							{/each}
+						</select>
+						<p class="font-ui text-[11px] text-[var(--ink-muted)] mt-1">
+							Caps thinking tokens on reasoning models to keep responses fast and budget-friendly.
+						</p>
 					</div>
 
 					<!-- Test & Profile Actions -->

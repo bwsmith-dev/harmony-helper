@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { generateText } from 'ai';
-import { createLanguageModel, formatAIError } from '#lib/server/ai.ts';
+import { TEST_MAX_OUTPUT_TOKENS, createLanguageModel, formatAIError } from '#lib/server/ai.ts';
 import type { AIProviderProfile } from '#lib/types.ts';
 import type { RequestHandler } from './$types';
 
@@ -13,11 +13,12 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	try {
-		const { model, config } = createLanguageModel(body.provider);
+		const { model, config, providerOptions } = createLanguageModel(body.provider);
 		const result = await generateText({
 			model,
 			prompt: 'Reply with OK.',
-			maxOutputTokens: 8
+			maxOutputTokens: TEST_MAX_OUTPUT_TOKENS,
+			...(providerOptions ? { providerOptions } : {})
 		});
 
 		return json({

@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { convertToModelMessages, streamText, type UIMessage } from 'ai';
-import { createLanguageModel, formatAIError } from '#lib/server/ai.ts';
+import { CHAT_MAX_OUTPUT_TOKENS, createLanguageModel, formatAIError } from '#lib/server/ai.ts';
 import { buildTutorPrompt } from '#lib/server/prompts.ts';
 import type { AIProviderProfile, CompetencyProfile } from '#lib/types.ts';
 import type { RequestHandler } from './$types';
@@ -26,14 +26,16 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	try {
-		const { model } = createLanguageModel(body.provider);
+		const { model, providerOptions } = createLanguageModel(body.provider);
 		const system = buildTutorPrompt(body.competencyProfile, body.freePlaySummary);
 		const modelMessages = await convertToModelMessages(messages);
 
 		const result = streamText({
 			model,
 			system,
-			messages: modelMessages
+			messages: modelMessages,
+			maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
+			...(providerOptions ? { providerOptions } : {})
 		});
 
 		return result.toUIMessageStreamResponse({

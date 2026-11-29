@@ -1,15 +1,54 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
-import type { AIProviderProfile } from '#lib/types.ts';
+import type { AIProviderKind, AIProviderProfile, ReasoningEffort } from '#lib/types.ts';
 
+export const PROVIDER_NAME = 'harmonyProvider';
 export const DEFAULT_OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
-export const DEFAULT_OPENROUTER_MODEL = 'google/gemini-2.5-flash';
+export const DEFAULT_OPENROUTER_MODEL = 'deepseek/deepseek-v4.1-flash';
+
+export const CHAT_MAX_OUTPUT_TOKENS = 2048;
+export const COMPILE_MAX_OUTPUT_TOKENS = 4096;
+export const TEST_MAX_OUTPUT_TOKENS = 64;
+
+const EXPLICIT_REASONING_EFFORTS = new Set<Exclude<ReasoningEffort, 'default'>>([
+	'low',
+	'medium',
+	'high'
+]);
 
 export interface ResolvedProviderConfig {
 	baseURL: string;
 	apiKey: string;
 	model: string;
+	reasoningEffort: ReasoningEffort;
+}
+
+export function normalizeReasoningEffort(
+	effort?: string | null,
+	kind: AIProviderKind = 'openrouter'
+): ReasoningEffort {
+	if (effort === 'default' || effort === 'low' || effort === 'medium' || effort === 'high') {
+		return effort;
+	}
+	return kind === 'local' ? 'default' : 'low';
+}
+
+export function buildProviderOptions(
+	effort?: ReasoningEffort | string | null
+): Record<string, { reasoningEffort: Exclude<ReasoningEffort, 'default'> }> | undefined {
+	if (
+		effort &&
+		effort !== 'default' &&
+		EXPLICIT_REASONING_EFFORTS.has(effort as Exclude<ReasoningEffort, 'default'>)
+	) {
+		return {
+			[PROVIDER_NAME]: {
+				reasoningEffort: effort as Exclude<ReasoningEffort, 'default'>
+			}
+		};
+	}
+	return undefined;
 }
 
 /**
@@ -57,6 +96,7 @@ export function resolveProviderConfig(
 	const envModel = readServerEnvVar('OPENROUTER_MODEL') || DEFAULT_OPENROUTER_MODEL;
 
 	const kind = profile?.kind ?? 'server-env';
+	const reasoningEffort = normalizeReasoningEffort(profile?.reasoningEffort, kind);
 
 	if (kind === 'server-env') {
 		if (!envKey) {
@@ -67,7 +107,8 @@ export function resolveProviderConfig(
 		return {
 			baseURL: envBase,
 			apiKey: envKey,
-			model: profile?.model?.trim() || envModel
+			model: profile?.model?.trim() || envModel,
+			reasoningEffort
 		};
 	}
 
@@ -80,7 +121,8 @@ export function resolveProviderConfig(
 		return {
 			baseURL,
 			apiKey: profile?.apiKey?.trim() || 'not-needed',
-			model
+			model,
+			reasoningEffort
 		};
 	}
 
@@ -104,7 +146,8 @@ export function resolveProviderConfig(
 	return {
 		baseURL,
 		apiKey: effectiveKey || 'not-needed',
-		model
+		model,
+		reasoningEffort
 	};
 }
 
@@ -113,7 +156,7 @@ export function createLanguageModel(profile?: Partial<AIProviderProfile> | null)
 	const isOpenRouter = config.baseURL.toLowerCase().includes('openrouter.ai');
 
 	const provider = createOpenAICompatible({
-		name: 'harmony-provider',
+		name: PROVIDER_NAME,
 		baseURL: config.baseURL,
 		apiKey: config.apiKey,
 		headers: isOpenRouter
@@ -124,9 +167,12 @@ export function createLanguageModel(profile?: Partial<AIProviderProfile> | null)
 			: undefined
 	});
 
+	const providerOptions = buildProviderOptions(config.reasoningEffort);
+
 	return {
 		model: provider(config.model),
-		config
+		config,
+		providerOptions
 	};
 }
 

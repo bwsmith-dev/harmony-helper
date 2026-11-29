@@ -121,6 +121,8 @@ export type LibraryNode = LibraryFolderNode | LibraryFileNode;
 
 export type AIProviderKind = 'openrouter' | 'local' | 'server-env';
 
+export type ReasoningEffort = 'default' | 'low' | 'medium' | 'high';
+
 export interface AIProviderProfile {
 	id: string;
 	label: string;
@@ -128,6 +130,7 @@ export interface AIProviderProfile {
 	baseURL: string;
 	apiKey: string;
 	model: string;
+	reasoningEffort: ReasoningEffort;
 }
 
 export type CompetencyLevel = 'unseen' | 'learning' | 'confident';

@@ -4,7 +4,7 @@ import { json } from '@sveltejs/kit';
 import { generateText, type UIMessage } from 'ai';
 import { extractTagSuggestions, extractThinkBlocks } from '#lib/engine/chatParser.ts';
 import { segmentMarkdown } from '#lib/engine/music.ts';
-import { createLanguageModel, formatAIError } from '#lib/server/ai.ts';
+import { COMPILE_MAX_OUTPUT_TOKENS, createLanguageModel, formatAIError } from '#lib/server/ai.ts';
 import { buildFileMetadata } from '#lib/server/libraryFs.ts';
 import { resolveSafeWorksheetPath, toPosixRelPath } from '#lib/server/paths.ts';
 import { buildCompilerPrompt, buildRepairPrompt } from '#lib/server/prompts.ts';
@@ -118,13 +118,15 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	try {
-		const { model } = createLanguageModel(body.provider);
+		const { model, providerOptions } = createLanguageModel(body.provider);
 		const system = buildCompilerPrompt(title);
 
 		const initial = await generateText({
 			model,
 			system,
-			prompt: `Distill this Harmony Helper tutor session into a polished worksheet titled "${title}":\n\n${transcript}`
+			prompt: `Distill this Harmony Helper tutor session into a polished worksheet titled "${title}":\n\n${transcript}`,
+			maxOutputTokens: COMPILE_MAX_OUTPUT_TOKENS,
+			...(providerOptions ? { providerOptions } : {})
 		});
 
 		let content = stripOuterMarkdownFence(initial.text || '');
@@ -137,7 +139,9 @@ export const POST: RequestHandler = async ({ request }) => {
 			const repairResult = await generateText({
 				model,
 				system,
-				prompt: buildRepairPrompt(content, validationWarnings)
+				prompt: buildRepairPrompt(content, validationWarnings),
+				maxOutputTokens: COMPILE_MAX_OUTPUT_TOKENS,
+				...(providerOptions ? { providerOptions } : {})
 			});
 			const repairedContent = stripOuterMarkdownFence(repairResult.text || '');
 			if (repairedContent) {

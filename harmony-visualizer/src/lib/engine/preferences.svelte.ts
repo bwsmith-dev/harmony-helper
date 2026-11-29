@@ -1,7 +1,9 @@
 import type {
+	AIProviderKind,
 	AIProviderProfile,
 	CompetencyLevel,
 	CompetencyProfile,
+	ReasoningEffort,
 	SoundPreset,
 	ThemeMode,
 	UIStyle,
@@ -25,8 +27,25 @@ export const DEFAULT_COMPETENCY_TOPICS = [
 	'extended-chords'
 ] as const;
 
-export const DEFAULT_OPENROUTER_MODEL = 'google/gemini-2.5-flash';
+export const DEFAULT_OPENROUTER_MODEL = 'deepseek/deepseek-v4.1-flash';
 export const DEFAULT_OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+
+const LEGACY_DEFAULT_OPENROUTER_MODEL = 'google/gemini-2.5-flash';
+const VALID_REASONING_EFFORTS: readonly ReasoningEffort[] = ['default', 'low', 'medium', 'high'];
+
+export function defaultReasoningEffortForKind(kind: AIProviderKind): ReasoningEffort {
+	return kind === 'local' ? 'default' : 'low';
+}
+
+export function normalizeStoredReasoningEffort(
+	effort: unknown,
+	kind: AIProviderKind
+): ReasoningEffort {
+	if (typeof effort === 'string' && VALID_REASONING_EFFORTS.includes(effort as ReasoningEffort)) {
+		return effort as ReasoningEffort;
+	}
+	return defaultReasoningEffortForKind(kind);
+}
 
 export function createDefaultAIProfiles(defaultModel = DEFAULT_OPENROUTER_MODEL): AIProviderProfile[] {
 	return [
@@ -36,25 +55,136 @@ export function createDefaultAIProfiles(defaultModel = DEFAULT_OPENROUTER_MODEL)
 			kind: 'server-env',
 			baseURL: DEFAULT_OPENROUTER_BASE_URL,
 			apiKey: '',
-			model: defaultModel
+			model: defaultModel,
+			reasoningEffort: 'low'
 		},
 		{
-			id: 'openrouter',
-			label: 'OpenRouter (BYOK)',
+			id: 'openrouter-deepseek',
+			label: 'DeepSeek V4.1 Flash (Cheapest)',
 			kind: 'openrouter',
 			baseURL: DEFAULT_OPENROUTER_BASE_URL,
 			apiKey: '',
-			model: defaultModel
+			model: 'deepseek/deepseek-v4.1-flash',
+			reasoningEffort: 'low'
+		},
+		{
+			id: 'openrouter-haiku',
+			label: 'Claude Haiku 5.5 (Recommended)',
+			kind: 'openrouter',
+			baseURL: DEFAULT_OPENROUTER_BASE_URL,
+			apiKey: '',
+			model: 'anthropic/claude-haiku-5.5',
+			reasoningEffort: 'low'
+		},
+		{
+			id: 'openrouter-terra',
+			label: 'GPT-6.1 Terra (Mid-tier)',
+			kind: 'openrouter',
+			baseURL: DEFAULT_OPENROUTER_BASE_URL,
+			apiKey: '',
+			model: 'openai/gpt-6.1-terra',
+			reasoningEffort: 'low'
+		},
+		{
+			id: 'openrouter-sonnet',
+			label: 'Claude Sonnet 5.5 (Demo / Compile)',
+			kind: 'openrouter',
+			baseURL: DEFAULT_OPENROUTER_BASE_URL,
+			apiKey: '',
+			model: 'anthropic/claude-sonnet-5.5',
+			reasoningEffort: 'medium'
 		},
 		{
 			id: 'local',
-			label: 'Local OpenAI-Compatible',
+			label: 'Local (LM Studio)',
 			kind: 'local',
 			baseURL: 'http://localhost:1234/v1',
 			apiKey: '',
-			model: 'local-model'
+			model: '',
+			reasoningEffort: 'default'
 		}
 	];
+}
+
+export function migrateStoredAIProfiles(
+	storedProfiles: Array<Partial<AIProviderProfile>>,
+	activeProfileId?: string,
+	defaultModel = DEFAULT_OPENROUTER_MODEL
+): { profiles: AIProviderProfile[]; activeProfileId: string } {
+	const defaults = createDefaultAIProfiles(defaultModel);
+	const normalizedExisting: AIProviderProfile[] = [];
+	let remappedActiveId = activeProfileId;
+
+	for (const raw of storedProfiles) {
+		if (!raw || typeof raw.id !== 'string' || !raw.id.trim()) continue;
+		const kind: AIProviderKind =
+			raw.kind === 'server-env' || raw.kind === 'local' || raw.kind === 'openrouter'
+				? raw.kind
+				: 'openrouter';
+		const apiKey = typeof raw.apiKey === 'string' ? raw.apiKey : '';
+		const rawModel = typeof raw.model === 'string' ? raw.model : '';
+
+		// Replace untouched legacy OpenRouter placeholder (no saved key, old default model)
+		if (
+			raw.id === 'openrouter' &&
+			!apiKey.trim() &&
+			(!rawModel.trim() || rawModel.trim() === LEGACY_DEFAULT_OPENROUTER_MODEL)
+		) {
+			if (remappedActiveId === 'openrouter') {
+				remappedActiveId = 'openrouter-deepseek';
+			}
+			continue;
+		}
+
+		const upgradedModel =
+			raw.id === 'server-env' && rawModel.trim() === LEGACY_DEFAULT_OPENROUTER_MODEL
+				? defaultModel
+				: rawModel;
+
+		normalizedExisting.push({
+			id: raw.id,
+			label: typeof raw.label === 'string' && raw.label.trim() ? raw.label : raw.id,
+			kind,
+			baseURL:
+				typeof raw.baseURL === 'string' && raw.baseURL.trim()
+					? raw.baseURL
+					: kind === 'local'
+						? 'http://localhost:1234/v1'
+						: DEFAULT_OPENROUTER_BASE_URL,
+			apiKey,
+			model: upgradedModel,
+			reasoningEffort: normalizeStoredReasoningEffort(raw.reasoningEffort, kind)
+		});
+	}
+
+	const existingById = new Map(normalizedExisting.map((p) => [p.id, p]));
+	const merged: AIProviderProfile[] = [];
+
+	// Keep starter presets in canonical order, preferring user's saved copy if present
+	for (const preset of defaults) {
+		const saved = existingById.get(preset.id);
+		if (saved) {
+			merged.push(saved);
+			existingById.delete(preset.id);
+		} else {
+			merged.push(preset);
+		}
+	}
+
+	// Preserve all remaining custom / legacy user profiles with their saved keys/models
+	for (const extra of existingById.values()) {
+		merged.push(extra);
+	}
+
+	const resolvedActive =
+		remappedActiveId && merged.some((p) => p.id === remappedActiveId)
+			? remappedActiveId
+			: merged[0].id;
+
+	return {
+		profiles: merged,
+		activeProfileId: resolvedActive
+	};
 }
 
 function createDefaultCompetency(): CompetencyProfile {
@@ -121,7 +251,7 @@ class PreferencesStore {
 
 	// AI Provider profiles
 	aiProfiles = $state<AIProviderProfile[]>(createDefaultAIProfiles());
-	activeAIProfileId = $state<string>('openrouter');
+	activeAIProfileId = $state<string>('openrouter-deepseek');
 	hasServerKey = $state<boolean>(false);
 	serverDefaultModel = $state<string>(DEFAULT_OPENROUTER_MODEL);
 	private userSelectedProfile = false;
@@ -183,13 +313,16 @@ class PreferencesStore {
 			this.activeWorkspace = stored.activeWorkspace;
 		}
 
-		// Hydrate AI profiles
+		// Hydrate AI profiles (preserving existing user-saved keys & custom profiles while backfilling defaults/reasoningEffort)
 		const storedAI = readJson<StoredAIProfiles>(AI_PROFILES_STORAGE_KEY);
 		if (storedAI?.profiles && Array.isArray(storedAI.profiles) && storedAI.profiles.length > 0) {
-			this.aiProfiles = storedAI.profiles;
-			if (storedAI.activeProfileId) {
-				this.activeAIProfileId = storedAI.activeProfileId;
-			}
+			const migrated = migrateStoredAIProfiles(
+				storedAI.profiles,
+				storedAI.activeProfileId,
+				DEFAULT_OPENROUTER_MODEL
+			);
+			this.aiProfiles = migrated.profiles;
+			this.activeAIProfileId = migrated.activeProfileId;
 			this.userSelectedProfile = Boolean(storedAI.userSelectedProfile);
 		}
 
@@ -226,13 +359,16 @@ class PreferencesStore {
 			if (data.defaultModel) {
 				this.serverDefaultModel = data.defaultModel;
 				this.aiProfiles = this.aiProfiles.map((p) =>
-					p.id === 'server-env' && (!p.model || p.model === DEFAULT_OPENROUTER_MODEL)
+					p.id === 'server-env' &&
+					(!p.model ||
+						p.model === DEFAULT_OPENROUTER_MODEL ||
+						p.model === LEGACY_DEFAULT_OPENROUTER_MODEL)
 						? { ...p, model: data.defaultModel! }
 						: p
 				);
 			}
 			if (!this.userSelectedProfile) {
-				this.activeAIProfileId = this.hasServerKey ? 'server-env' : 'openrouter';
+				this.activeAIProfileId = this.hasServerKey ? 'server-env' : 'openrouter-deepseek';
 				this.persistAIProfiles();
 			}
 		} catch {
@@ -373,13 +509,14 @@ class PreferencesStore {
 			kind: source.kind === 'server-env' ? 'openrouter' : source.kind,
 			baseURL: source.baseURL,
 			apiKey: source.apiKey,
-			model: source.model
+			model: source.model,
+			reasoningEffort: normalizeStoredReasoningEffort(source.reasoningEffort, source.kind)
 		});
 	}
 
 	deleteAIProfile(id: string): void {
 		if (this.aiProfiles.length <= 1) return;
-		if (id === 'server-env' || id === 'openrouter' || id === 'local') return;
+		if (id === 'server-env' || id === 'local') return;
 		this.aiProfiles = this.aiProfiles.filter((p) => p.id !== id);
 		if (this.activeAIProfileId === id) {
 			this.activeAIProfileId = this.aiProfiles[0].id;

@@ -1,32 +1,39 @@
 import { CHORDBOOK_SPEC } from '#lib/chordbookSpec.ts';
 import type { CompetencyProfile } from '#lib/types.ts';
 
-function formatCompetencyBlock(profile?: CompetencyProfile | null): string {
+function formatCompetencyBlock(profile?: CompetencyProfile | null): string | null {
 	if (!profile || Object.keys(profile).length === 0) {
-		return 'No prior mastery tags recorded yet; adapt gently to the student’s responses.';
+		return null;
 	}
 
 	const confident: string[] = [];
 	const learning: string[] = [];
-	const unseen: string[] = [];
 
 	for (const [topic, level] of Object.entries(profile)) {
 		if (level === 'confident') confident.push(topic);
 		else if (level === 'learning') learning.push(topic);
-		else unseen.push(topic);
 	}
 
-	return [
-		`- Confident (skip basic definitions, build on these): ${confident.length ? confident.join(', ') : 'none yet'}`,
-		`- Learning (reinforce with guided/voice-led practice): ${learning.length ? learning.join(', ') : 'none yet'}`,
-		`- Unseen (introduce gently with small playable examples): ${unseen.length ? unseen.join(', ') : 'none'}`
-	].join('\n');
+	if (confident.length === 0 && learning.length === 0) {
+		return null;
+	}
+
+	const lines: string[] = [];
+	if (confident.length > 0) {
+		lines.push(`- Confident (skip basic definitions, build on these): ${confident.join(', ')}`);
+	}
+	if (learning.length > 0) {
+		lines.push(`- Learning (reinforce with guided/voice-led practice): ${learning.join(', ')}`);
+	}
+	return lines.join('\n');
 }
 
 export function buildTutorPrompt(
 	competencyProfile?: CompetencyProfile | null,
 	freePlaySummary?: string | null
 ): string {
+	// Keep all static prompt content (core instructions + CHORDBOOK_SPEC) at the start
+	// so OpenRouter / provider prefix caching remains hot across turns.
 	const sections = [
 		`You are Harmony Helper — a warm, concise, music-theory-accurate piano harmony tutor.
 
@@ -37,15 +44,21 @@ export function buildTutorPrompt(
 - After introducing a concept with a guided card, often follow up with either a blind ear-training check (\`user: ?Resolve(C || Cmaj7 || C6)\`) or a \`mode: free\` exploration card asking the student to invent a short progression.
 - Strictly obey every syntax rule in the Chordbook DSL Reference below—never invent directives, never put comments inside \`\`\`chordbook\`\`\` blocks, and never use \`/\` for alternatives.
 
-## Student Knowledge Profile
-${formatCompetencyBlock(competencyProfile)}
-
 ## Optional Competency Suggestions
 Only when the student clearly demonstrates mastery, starts practicing a new topic, or explicitly tells you their comfort level, you may append up to 2 lightweight HTML comment directives at the VERY END of your reply:
 <!-- suggest-tag: ii-V-I=learning -->
 <!-- suggest-tag: secondary-dominants=confident -->
-Valid levels are strictly \`unseen\`, \`learning\`, or \`confident\`. Omit these comments on ordinary turns where no level change is warranted.`
+Valid levels are strictly \`unseen\`, \`learning\`, or \`confident\`. Omit these comments on ordinary turns where no level change is warranted.
+
+## Canonical Chordbook DSL v2 Reference
+${CHORDBOOK_SPEC}`
 	];
+
+	// Dynamic per-user / per-turn sections strictly appended at the very end.
+	const competencyBlock = formatCompetencyBlock(competencyProfile);
+	if (competencyBlock) {
+		sections.push(`## Student Knowledge Profile\n${competencyBlock}`);
+	}
 
 	if (freePlaySummary && freePlaySummary.trim()) {
 		sections.push(
@@ -53,18 +66,17 @@ Valid levels are strictly \`unseen\`, \`learning\`, or \`confident\`. Omit these
 		);
 	}
 
-	sections.push(`## Canonical Chordbook DSL v2 Reference\n${CHORDBOOK_SPEC}`);
-
 	return sections.join('\n\n');
 }
 
 export function buildCompilerPrompt(preferredTitle?: string): string {
-	return `You are the Harmony Helper Worksheet Compiler.
+	const sections = [
+		`You are the Harmony Helper Worksheet Compiler.
 Your job is to distill a live student-tutor conversation into a clean, permanent, self-contained educational Markdown (.md) worksheet for Harmony Helper.
 
 ## Output Rules (Strict)
 1. Output **RAW MARKDOWN ONLY**. Do NOT wrap the entire document in a \`\`\`markdown code fence and do NOT add preamble or closing commentary.
-2. Begin with valid YAML frontmatter containing \`title\`${preferredTitle ? ` (use "${preferredTitle}" unless a clearer slight refinement is needed)` : ''} and \`tags\` (2–5 concise lowercase/kebab-case harmony tags):
+2. Begin with valid YAML frontmatter containing \`title\` and \`tags\` (2–5 concise lowercase/kebab-case harmony tags):
    ---
    title: Example Title
    tags: [ii-V-I, voice-leading]
@@ -75,7 +87,16 @@ Your job is to distill a live student-tutor conversation into a clean, permanent
 6. Every single \`\`\`chordbook\`\`\` block MUST strictly follow the Canonical Chordbook DSL v2 Reference below (zero syntax errors, zero invented directives, zero comments inside blocks, never use \`/\` for alternatives).
 
 ## Canonical Chordbook DSL v2 Reference
-${CHORDBOOK_SPEC}`;
+${CHORDBOOK_SPEC}`
+	];
+
+	if (preferredTitle && preferredTitle.trim()) {
+		sections.push(
+			`## Preferred Worksheet Title\nUse "${preferredTitle.trim()}" in the YAML frontmatter \`title\` field unless a clearer slight refinement is needed.`
+		);
+	}
+
+	return sections.join('\n\n');
 }
 
 export function buildRepairPrompt(draftMarkdown: string, errors: string[]): string {
