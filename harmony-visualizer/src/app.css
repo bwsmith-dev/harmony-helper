@@ -2,23 +2,81 @@
 
 :root {
 	--paper-bg: #faf7f0;
+	--paper-blush: #f7efe8;
 	--card-bg: #fffdf8;
 	--card-muted: #f3efe4;
 	--ink: #1c1917;
 	--ink-muted: #57534e;
 	--border-ink: #292524;
 	--border-soft: #d6d0c4;
+	--card-shadow: #1c1917;
+	--sketchy-shadow: rgba(28, 25, 23, 0.14);
+	--paper-dot: rgba(28, 25, 23, 0.045);
 
+	/* Her-inspired warm scarlet/coral primary accent */
+	--accent-scarlet: #d9463e;
+	--accent-scarlet-hover: #be3730;
+	--accent-scarlet-soft: #fde8e5;
+	--accent-on-scarlet: #fffdf8;
+	--ink-inverse: #fffdf8;
+
+	/* Semantic harmony states */
 	--target-fg: #ea580c;
 	--target-bg: #ffedd5;
 	--live-fg: #2563eb;
 	--live-bg: #dbeafe;
 	--match-fg: #15803d;
 	--match-bg: #dcfce7;
+	--scale-ink: #78716c;
+
+	/* Piano surfaces */
+	--key-white: #fffdf8;
+	--key-black: #292524;
+	--key-stroke: #1c1917;
+	--key-black-stroke: #1c1917;
+	--piano-frame: #1c1917;
 
 	--font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
 	--font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--font-chord: 'DM Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root[data-theme='dark'] {
+	--paper-bg: #1b1715;
+	--paper-blush: #29211d;
+	--card-bg: #241f1c;
+	--card-muted: #2d2723;
+	--ink: #f4ede4;
+	--ink-muted: #b6aba0;
+	--border-ink: #e5d9ca;
+	--border-soft: #4e453e;
+	--card-shadow: #0d0a09;
+	--sketchy-shadow: rgba(0, 0, 0, 0.42);
+	--paper-dot: rgba(244, 237, 228, 0.05);
+
+	/* Luminous coral-scarlet for dark paper contrast */
+	--accent-scarlet: #ef5b52;
+	--accent-scarlet-hover: #f87168;
+	--accent-scarlet-soft: #3f211f;
+	--accent-on-scarlet: #fffaf5;
+	--ink-inverse: #1b1715;
+
+	/* WCAG AA tuned semantic harmony states on warm dark surfaces */
+	--target-fg: #fdba74;
+	--target-bg: #4a2611;
+	--live-fg: #93c5fd;
+	--live-bg: #172b47;
+	--match-fg: #86efac;
+	--match-bg: #143622;
+	--scale-ink: #a89d92;
+
+	/* Warm ivory white keys + deep obsidian black keys with clear stroke edges */
+	--key-white: #efe7db;
+	--key-black: #141110;
+	--key-stroke: #2a2420;
+	--key-black-stroke: #5a5047;
+	--piano-frame: #110e0d;
 }
 
 @layer base {
@@ -32,7 +90,7 @@
 	}
 
 	body {
-		background-image: radial-gradient(rgba(28, 25, 23, 0.04) 1px, transparent 1px);
+		background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
 		background-size: 20px 20px;
 	}
 }
@@ -46,13 +104,20 @@
 }
 
 .font-chord {
+	font-family: var(--font-chord);
+	font-variant-numeric: lining-nums tabular-nums;
+	letter-spacing: -0.01em;
+}
+
+.font-code {
 	font-family: var(--font-mono);
 }
 
+/* Clean mode cards: crisp ink borders, flat hard offset shadow (no blur) */
 .card-active {
 	background-color: var(--card-bg);
-	border: 2px solid var(--ink);
-	box-shadow: 4px 4px 0px var(--ink);
+	border: 2px solid var(--border-ink);
+	box-shadow: 4px 4px 0px var(--card-shadow);
 }
 
 .card-inactive {
@@ -63,7 +128,20 @@
 }
 
 .card-inactive:hover {
-	border-color: var(--ink);
+	border-color: var(--border-ink);
+}
+
+/* Sketchy mode overrides: hand-drawn roughjs SVG supplies the frame */
+:root[data-ui-style='sketchy'] .card-sketchy-active {
+	background-color: var(--card-bg);
+	border: 1.5px solid transparent;
+	box-shadow: 4px 4px 0px var(--sketchy-shadow);
+}
+
+:root[data-ui-style='sketchy'] .card-sketchy-inactive {
+	background-color: var(--card-muted);
+	border: 1.5px solid transparent;
+	box-shadow: none;
 }
 
 /* Editorial Markdown Prose */
@@ -170,8 +248,8 @@
 }
 
 .prose-editorial blockquote {
-	border-left: 3px solid var(--ink);
-	background-color: var(--card-muted);
+	border-left: 3px solid var(--accent-scarlet);
+	background-color: var(--paper-blush);
 	padding: 0.65rem 1rem;
 	margin: 1rem 0;
 	color: var(--ink-muted);
