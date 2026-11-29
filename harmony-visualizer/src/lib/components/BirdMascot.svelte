@@ -44,7 +44,7 @@
 			if (!hasTarget) {
 				pos.set({ x: targetX, y: targetY }, { instant: true });
 				hasTarget = true;
-			} else {
+			} else if (Math.hypot(targetX - pos.target.x, targetY - pos.target.y) > 0.5) {
 				pos.target = { x: targetX, y: targetY };
 			}
 		} else {
@@ -68,9 +68,16 @@
 		const handleResize = () => updatePerchTarget();
 		window.addEventListener('resize', handleResize);
 
+		let ro: ResizeObserver | null = null;
+		if (typeof ResizeObserver !== 'undefined' && typeof document !== 'undefined') {
+			ro = new ResizeObserver(() => updatePerchTarget());
+			ro.observe(document.body);
+		}
+
 		return () => {
 			cancelAnimationFrame(raf);
 			window.removeEventListener('resize', handleResize);
+			ro?.disconnect();
 		};
 	});
 
@@ -80,8 +87,11 @@
 			window.scrollTo({ top: 0, behavior: 'smooth' });
 			return;
 		}
+		const topbarHeight =
+			parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-height')) ||
+			57;
 		const rect = cardEl.getBoundingClientRect();
-		const inView = rect.top >= 70 && rect.bottom <= window.innerHeight;
+		const inView = rect.top >= topbarHeight + 12 && rect.bottom <= window.innerHeight;
 		if (inView) {
 			window.scrollTo({ top: 0, behavior: 'smooth' });
 		} else {
@@ -96,7 +106,7 @@
 		onclick={handleBirdClick}
 		title="Active exercise perch (click to scroll)"
 		aria-label="Scroll to active exercise card"
-		class="absolute z-20 w-7 h-7 flex items-center justify-center cursor-pointer focus:outline-none"
+		class="absolute z-[15] w-7 h-7 flex items-center justify-center cursor-pointer focus:outline-none"
 		style="left: {pos.current.x}px; top: {pos.current.y}px; transform: {facingLeft
 			? 'scaleX(-1)'
 			: 'scaleX(1)'};"

@@ -211,10 +211,10 @@
 	}
 </script>
 
-<div class="flex flex-col min-h-[calc(100vh-57px)]">
+<div class="flex flex-col min-h-[calc(100dvh-var(--topbar-height,57px))]">
 	<!-- Chat Sub-Header: Title, 1-Click Provider Switch, Knowledge Pill, Save as Worksheet -->
 	<div
-		class="sticky top-[57px] z-10 border-b border-[var(--border-soft)] bg-[var(--paper-bg)]/95 backdrop-blur-sm px-4 sm:px-6 py-2.5"
+		class="sticky top-[var(--topbar-height,57px)] z-[22] border-b border-[var(--border-soft)] bg-[var(--paper-bg)]/95 backdrop-blur-sm px-4 sm:px-6 py-2.5"
 	>
 		<div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
 			<!-- Editable Chat Title -->
@@ -397,7 +397,7 @@
 
 	<!-- Sticky Bottom Area: Latest-Turn Staged Continue Bar + Composer -->
 	<div
-		class="sticky bottom-0 z-10 border-t-2 border-[var(--border-ink)] bg-[var(--card-bg)]/95 backdrop-blur-sm px-4 sm:px-6 py-3"
+		class="sticky bottom-0 z-20 border-t-2 border-[var(--border-ink)] bg-[var(--card-bg)]/95 backdrop-blur-sm px-4 sm:px-6 py-3"
 	>
 		<div class="max-w-3xl mx-auto space-y-2.5">
 			<!-- Staged Context Bar (Latest Turn Completed/Skipped Cards + Free-Play Chord Trail + Manual Continue) -->

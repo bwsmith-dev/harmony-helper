@@ -155,7 +155,7 @@
 			<div
 				role="dialog"
 				aria-label="OpenRouter API Usage Monitor"
-				class="absolute right-0 top-full mt-1.5 z-40 w-72 rounded-md border-2 border-[var(--border-ink)] bg-[var(--card-bg)] text-[var(--ink)] shadow-[4px_4px_0px_var(--card-shadow)] p-3.5 space-y-3"
+				class="absolute right-0 top-full mt-1.5 z-40 w-72 max-w-[calc(100vw-2rem)] rounded-md border-2 border-[var(--border-ink)] bg-[var(--card-bg)] text-[var(--ink)] shadow-[4px_4px_0px_var(--card-shadow)] p-3.5 space-y-3"
 			>
 				<!-- Header -->
 				<div class="flex items-start justify-between gap-2 pb-2 border-b border-[var(--border-soft)]">

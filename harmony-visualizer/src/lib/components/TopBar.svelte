@@ -8,6 +8,40 @@
 	import type { SoundPreset } from '#lib/types.ts';
 
 	let audioPopoverOpen = $state(false);
+	let headerEl = $state<HTMLElement | null>(null);
+	let audioPopoverContainerEl = $state<HTMLDivElement | null>(null);
+
+	$effect(() => {
+		const el = headerEl;
+		if (!el || typeof document === 'undefined') return;
+
+		const syncHeaderHeight = () => {
+			const h = Math.ceil(el.getBoundingClientRect().height);
+			if (h > 0) {
+				document.documentElement.style.setProperty('--topbar-height', `${h}px`);
+			}
+		};
+
+		syncHeaderHeight();
+
+		if (typeof ResizeObserver === 'undefined') return;
+		const ro = new ResizeObserver(syncHeaderHeight);
+		ro.observe(el);
+		return () => ro.disconnect();
+	});
+
+	function handleWindowClick(e: MouseEvent) {
+		if (!audioPopoverOpen || !audioPopoverContainerEl) return;
+		if (!audioPopoverContainerEl.contains(e.target as Node)) {
+			audioPopoverOpen = false;
+		}
+	}
+
+	function handleWindowKeydown(e: KeyboardEvent) {
+		if (audioPopoverOpen && e.key === 'Escape') {
+			audioPopoverOpen = false;
+		}
+	}
 
 	function handleSoundPresetChange(e: Event) {
 		const target = e.currentTarget as HTMLSelectElement;
@@ -47,8 +81,9 @@
 				? chatStore.getCardElement(chatStore.activeCardKey)
 				: worksheetStore.getCardElement(worksheetStore.activeIndex);
 		if (cardEl) {
+			const headerHeight = headerEl?.getBoundingClientRect().height ?? 57;
 			const rect = cardEl.getBoundingClientRect();
-			const inView = rect.top >= 70 && rect.bottom <= window.innerHeight;
+			const inView = rect.top >= headerHeight + 12 && rect.bottom <= window.innerHeight;
 			if (!inView) {
 				cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
 				return;
@@ -75,10 +110,13 @@
 	);
 </script>
 
+<svelte:window onclick={handleWindowClick} onkeydown={handleWindowKeydown} />
+
 <header
+	bind:this={headerEl}
 	class="sticky top-0 z-30 bg-[var(--card-bg)]/95 backdrop-blur-sm border-b-2 border-[var(--border-ink)] px-3 sm:px-4 py-2"
 >
-	<div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+	<div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
 		<!-- Left: Sidebar Toggle + Scarlet Bird Logo Perch + Wordmark -->
 		<div class="flex items-center gap-2 shrink-0">
 			<button
@@ -217,12 +255,14 @@
 				<span class="w-6 text-right text-[var(--ink)] font-semibold">{preferences.outputVelocity}</span>
 			</label>
 
-			<!-- Compact MIDI & Capture Popover Toggle on smaller screens, inline on xl -->
-			<div class="relative">
+			<!-- Compact MIDI & Capture Popover Toggle on smaller screens, inline on 2xl -->
+			<div class="relative" bind:this={audioPopoverContainerEl}>
 				<button
 					type="button"
 					onclick={() => (audioPopoverOpen = !audioPopoverOpen)}
-					class="xl:hidden font-ui text-xs font-semibold px-2 py-1 rounded border border-[var(--border-ink)] bg-[var(--paper-bg)] text-[var(--ink)] inline-flex items-center gap-1.5 cursor-pointer"
+					aria-expanded={audioPopoverOpen}
+					aria-haspopup="true"
+					class="2xl:hidden font-ui text-xs font-semibold px-2 py-1 rounded border border-[var(--border-ink)] bg-[var(--paper-bg)] text-[var(--ink)] hover:bg-[var(--card-muted)] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
 				>
 					<span
 						class="w-2 h-2 rounded-full {midiConnected ? 'bg-[#16A34A]' : 'bg-amber-500'}"
@@ -232,8 +272,8 @@
 
 				<div
 					class="{audioPopoverOpen
-						? 'flex flex-col gap-2 absolute right-0 top-10 z-40 w-72 p-3 rounded-md border-2 border-[var(--border-ink)] bg-[var(--card-bg)] shadow-[4px_4px_0px_var(--card-shadow)]'
-						: 'hidden'} xl:flex xl:static xl:flex-row xl:items-center xl:gap-1.5 xl:w-auto xl:p-0 xl:border-0 xl:bg-transparent xl:shadow-none"
+						? 'flex flex-col gap-2 absolute right-0 top-full mt-1.5 z-40 w-72 max-w-[calc(100vw-1.5rem)] p-3 rounded-md border-2 border-[var(--border-ink)] bg-[var(--card-bg)] shadow-[4px_4px_0px_var(--card-shadow)]'
+						: 'hidden'} 2xl:flex 2xl:static 2xl:mt-0 2xl:flex-row 2xl:items-center 2xl:gap-1.5 2xl:w-auto 2xl:max-w-none 2xl:p-0 2xl:border-0 2xl:bg-transparent 2xl:shadow-none"
 				>
 					<!-- MIDI Input -->
 					<div class="inline-flex items-center gap-1">

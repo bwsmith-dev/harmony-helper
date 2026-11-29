@@ -247,12 +247,12 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		onclick={() => preferences.setSidebarOpen(false)}
-		class="fixed inset-0 z-20 bg-black/30 md:hidden"
+		class="fixed inset-0 z-[24] bg-black/30 md:hidden"
 	></div>
 
 	<aside
 		aria-label="Library Sidebar"
-		class="fixed md:sticky top-[57px] left-0 z-20 h-[calc(100vh-57px)] w-[268px] shrink-0 bg-[var(--paper-bg)] border-r-2 border-[var(--border-ink)] flex flex-col"
+		class="fixed md:sticky top-[var(--topbar-height,57px)] left-0 z-[25] h-[calc(100dvh-var(--topbar-height,57px))] w-[268px] shrink-0 bg-[var(--paper-bg)] border-r-2 border-[var(--border-ink)] flex flex-col"
 	>
 		<!-- Two-Tab Header: Worksheets | Chats -->
 		<div class="px-3 pt-3 pb-2.5 border-b border-[var(--border-soft)]">

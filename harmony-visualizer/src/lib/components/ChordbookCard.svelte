@@ -321,7 +321,7 @@
 	<section
 		bind:this={cardEl}
 		onclick={handleCardClick}
-		class="relative my-5 rounded-md p-4 sm:p-5 {uiStyle === 'sketchy'
+		class="relative my-5 scroll-mt-[calc(var(--topbar-height,57px)+5rem)] rounded-md p-4 sm:p-5 {uiStyle === 'sketchy'
 			? isActive
 				? 'card-sketchy-active'
 				: 'card-sketchy-inactive cursor-pointer'
