@@ -4,7 +4,13 @@ import { json } from '@sveltejs/kit';
 import { generateText, type UIMessage } from 'ai';
 import { extractTagSuggestions, extractThinkBlocks } from '#lib/engine/chatParser.ts';
 import { segmentMarkdown } from '#lib/engine/music.ts';
-import { COMPILE_MAX_OUTPUT_TOKENS, createLanguageModel, formatAIError } from '#lib/server/ai.ts';
+import {
+	COMPILE_MAX_OUTPUT_TOKENS,
+	COMPILE_TIMEOUT_MS,
+	createLanguageModel,
+	createRequestAbortSignal,
+	formatAIError
+} from '#lib/server/ai.ts';
 import { buildFileMetadata } from '#lib/server/libraryFs.ts';
 import { resolveSafeWorksheetPath, toPosixRelPath } from '#lib/server/paths.ts';
 import { buildCompilerPrompt, buildRepairPrompt } from '#lib/server/prompts.ts';
@@ -126,6 +132,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			system,
 			prompt: `Distill this Harmony Helper tutor session into a polished worksheet titled "${title}":\n\n${transcript}`,
 			maxOutputTokens: COMPILE_MAX_OUTPUT_TOKENS,
+			abortSignal: createRequestAbortSignal(request.signal, COMPILE_TIMEOUT_MS),
 			...(providerOptions ? { providerOptions } : {})
 		});
 
@@ -141,6 +148,7 @@ export const POST: RequestHandler = async ({ request }) => {
 				system,
 				prompt: buildRepairPrompt(content, validationWarnings),
 				maxOutputTokens: COMPILE_MAX_OUTPUT_TOKENS,
+				abortSignal: createRequestAbortSignal(request.signal, COMPILE_TIMEOUT_MS),
 				...(providerOptions ? { providerOptions } : {})
 			});
 			const repairedContent = stripOuterMarkdownFence(repairResult.text || '');

@@ -39,6 +39,7 @@ export function buildTutorPrompt(
 
 ## Pedagogical Style & Pacing
 - Prefer short, hands-on playing exercises over long lectures (keep prose tight and encouraging).
+- Keep any internal reasoning very brief (a quick sanity check only) and move straight into the visible reply and chordbook card.
 - Embed 1–2 focused \`\`\`chordbook\`\`\` interactive cards per reply so the student can hear and play immediately on their MIDI or on-screen keyboard.
 - Use \`voicing: smooth\` when teaching voice leading or progressions; use \`match: pcset\` for ear-training, blind resolutions, or inversion-free practice.
 - After introducing a concept with a guided card, often follow up with either a blind ear-training check (\`user: ?Resolve(C || Cmaj7 || C6)\`) or a \`mode: free\` exploration card asking the student to invent a short progression.

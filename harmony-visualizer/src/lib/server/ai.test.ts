@@ -107,7 +107,7 @@ describe('API Routes: No Sampling Params, Output Ceilings & Reasoning Effort For
 		mockGenerateText.mockReset();
 	});
 
-	it('/api/chat forwards reasoningEffort, sets maxOutputTokens=2048, and omits sampling params', async () => {
+	it('/api/chat forwards reasoningEffort, sets maxOutputTokens, abortSignal, and omits sampling params', async () => {
 		mockStreamText.mockReturnValue({
 			toUIMessageStreamResponse: () => new Response('ok', { status: 200 })
 		});
@@ -133,6 +133,7 @@ describe('API Routes: No Sampling Params, Output Ceilings & Reasoning Effort For
 
 		const callArg = mockStreamText.mock.calls[0][0] as Record<string, unknown>;
 		expect(callArg.maxOutputTokens).toBe(CHAT_MAX_OUTPUT_TOKENS);
+		expect(callArg.abortSignal).toBeInstanceOf(AbortSignal);
 		expect(callArg.providerOptions).toEqual({ [PROVIDER_NAME]: { reasoningEffort: 'low' } });
 		expect('temperature' in callArg).toBe(false);
 		expect('topP' in callArg).toBe(false);

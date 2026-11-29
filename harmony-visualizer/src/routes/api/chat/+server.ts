@@ -1,6 +1,12 @@
 import { json } from '@sveltejs/kit';
 import { convertToModelMessages, streamText, type UIMessage } from 'ai';
-import { CHAT_MAX_OUTPUT_TOKENS, createLanguageModel, formatAIError } from '#lib/server/ai.ts';
+import {
+	CHAT_MAX_OUTPUT_TOKENS,
+	CHAT_TIMEOUT_MS,
+	createLanguageModel,
+	createRequestAbortSignal,
+	formatAIError
+} from '#lib/server/ai.ts';
 import { buildTutorPrompt } from '#lib/server/prompts.ts';
 import type { AIProviderProfile, CompetencyProfile } from '#lib/types.ts';
 import type { RequestHandler } from './$types';
@@ -35,6 +41,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			system,
 			messages: modelMessages,
 			maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
+			abortSignal: createRequestAbortSignal(request.signal, CHAT_TIMEOUT_MS),
 			...(providerOptions ? { providerOptions } : {})
 		});
 

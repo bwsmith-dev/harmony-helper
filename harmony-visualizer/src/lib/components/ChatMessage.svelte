@@ -12,9 +12,17 @@
 		message: UIMessage;
 		isLatestAssistant?: boolean;
 		isStreaming?: boolean;
+		onRetry?: () => void;
+		onOpenSettings?: () => void;
 	}
 
-	let { message, isLatestAssistant = false, isStreaming = false }: Props = $props();
+	let {
+		message,
+		isLatestAssistant = false,
+		isStreaming = false,
+		onRetry,
+		onOpenSettings
+	}: Props = $props();
 
 	let reasoningExpanded = $state(false);
 
@@ -201,6 +209,35 @@
 				<div class="flex items-center gap-2 py-2 font-ui text-xs text-[var(--ink-muted)]">
 					<span class="w-2 h-2 rounded-full bg-[var(--accent-scarlet)] animate-pulse"></span>
 					<span>Composing response…</span>
+				</div>
+			{:else if !isStreaming && segments.length === 0 && extracted.reasoningText}
+				<div
+					role="alert"
+					class="my-2 rounded-md border border-[var(--accent-scarlet)] bg-[var(--accent-scarlet-soft)] px-3 py-2.5 flex flex-wrap items-center justify-between gap-2"
+				>
+					<span class="font-ui text-xs text-[var(--ink)]">
+						The model stopped while thinking before writing a visible reply (likely hit its reasoning budget).
+					</span>
+					<div class="flex items-center gap-1.5 shrink-0">
+						{#if onRetry}
+							<button
+								type="button"
+								onclick={onRetry}
+								class="font-ui text-xs font-semibold px-2.5 py-1 rounded border border-[var(--border-ink)] bg-[var(--card-bg)] text-[var(--ink)] hover:bg-[var(--card-muted)] cursor-pointer"
+							>
+								Retry
+							</button>
+						{/if}
+						{#if onOpenSettings}
+							<button
+								type="button"
+								onclick={onOpenSettings}
+								class="font-ui text-xs font-semibold px-2.5 py-1 rounded border border-[var(--border-ink)] bg-[var(--accent-scarlet)] text-[var(--accent-on-scarlet)] hover:bg-[var(--accent-scarlet-hover)] cursor-pointer"
+							>
+								Switch Model
+							</button>
+						{/if}
+					</div>
 				</div>
 			{/if}
 		</div>

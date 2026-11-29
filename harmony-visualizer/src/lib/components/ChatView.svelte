@@ -336,6 +336,8 @@
 						message={msg}
 						isLatestAssistant={msg.id === latestAssistantId}
 						isStreaming={isBusy && isLastMsg && msg.role === 'assistant'}
+						onRetry={msg.id === latestAssistantId ? handleRetry : undefined}
+						onOpenSettings={msg.id === latestAssistantId ? () => (settingsOpen = true) : undefined}
 					/>
 				{/each}
 			</div>

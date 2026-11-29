@@ -7,9 +7,23 @@ export const PROVIDER_NAME = 'harmonyProvider';
 export const DEFAULT_OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 export const DEFAULT_OPENROUTER_MODEL = 'deepseek/deepseek-v4.1-flash';
 
-export const CHAT_MAX_OUTPUT_TOKENS = 2048;
+export const CHAT_MAX_OUTPUT_TOKENS = 4096;
 export const COMPILE_MAX_OUTPUT_TOKENS = 4096;
 export const TEST_MAX_OUTPUT_TOKENS = 64;
+
+export const CHAT_TIMEOUT_MS = 45_000;
+export const COMPILE_TIMEOUT_MS = 60_000;
+
+export function createRequestAbortSignal(
+	requestSignal: AbortSignal | undefined,
+	timeoutMs: number
+): AbortSignal {
+	const timeoutSignal = AbortSignal.timeout(timeoutMs);
+	if (requestSignal && typeof AbortSignal.any === 'function') {
+		return AbortSignal.any([requestSignal, timeoutSignal]);
+	}
+	return timeoutSignal;
+}
 
 const EXPLICIT_REASONING_EFFORTS = new Set<Exclude<ReasoningEffort, 'default'>>([
 	'low',
@@ -187,6 +201,14 @@ export function formatAIError(err: unknown): string {
 				: JSON.stringify(err);
 
 	const lower = raw.toLowerCase();
+	if (
+		(err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) ||
+		lower.includes('timed out') ||
+		lower.includes('timeout') ||
+		lower.includes('aborted')
+	) {
+		return 'The model timed out before finishing (it may have looped while thinking). Click Retry or switch to Claude Haiku 5.5 in AI Settings.';
+	}
 	if (lower.includes('econnrefused') || lower.includes('fetch failed') || lower.includes('enotfound')) {
 		return `Could not reach the AI endpoint (${raw}). Check that your local server is running or verify the Base URL.`;
 	}
