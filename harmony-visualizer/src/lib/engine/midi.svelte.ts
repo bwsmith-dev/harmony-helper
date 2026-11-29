@@ -1,9 +1,15 @@
 import { SvelteSet } from 'svelte/reactivity';
 import { WebMidi, type ControlChangeMessageEvent, type Input, type NoteMessageEvent } from 'webmidi';
-import type { CaptureConfig, MidiDeviceInfo } from '../types';
+import type { CaptureConfig, ChordAlternative, MatchPolicy, MidiDeviceInfo } from '../types';
 import { audioEngine } from './audio';
-import { evaluateWindowMatch, isExactChordMatch } from './matcher';
+import { detectChordFromMidi, evaluateWindowStepMatch, isStepMatch } from './matcher';
 import { DEFAULT_MAX_MIDI, DEFAULT_MIN_MIDI, midiToLabel, wrapMidi } from './music';
+import { preferences } from './preferences.svelte';
+
+export interface ActiveMatchTarget {
+	alternatives: readonly ChordAlternative[];
+	policy: MatchPolicy;
+}
 
 export const captureConfig = $state<CaptureConfig>({
 	mode: 'held',
@@ -30,8 +36,8 @@ class MidiStore {
 	private boundInputs = new Map<string, Input>();
 	private initialized = false;
 	private matchLocked = false;
-	private targetProvider: (() => ReadonlySet<number> | null) | null = null;
-	private onMatchHandler: (() => void) | null = null;
+	private targetProvider: (() => ActiveMatchTarget | null) | null = null;
+	private onMatchHandler: ((matched: ChordAlternative) => void) | null = null;
 
 	liveWrappedNotes = $derived.by(() => {
 		const wrapped = new Set<number>();
@@ -48,14 +54,21 @@ class MidiStore {
 		return [...this.liveWrappedNotes].sort((a, b) => a - b).map(midiToLabel);
 	});
 
+	detectedChord = $derived.by(() => {
+		const combined: number[] = [];
+		for (const n of rawDown) combined.push(n);
+		for (const n of sustained) combined.push(n);
+		return detectChordFromMidi(combined);
+	});
+
 	setActiveRange(minMidi: number, maxMidi: number): void {
 		this.activeMinMidi = minMidi;
 		this.activeMaxMidi = maxMidi;
 	}
 
 	registerMatcher(
-		getTarget: () => ReadonlySet<number> | null,
-		onMatch: () => void
+		getTarget: () => ActiveMatchTarget | null,
+		onMatch: (matched: ChordAlternative) => void
 	): void {
 		this.targetProvider = getTarget;
 		this.onMatchHandler = onMatch;
@@ -75,7 +88,17 @@ class MidiStore {
 	async init(): Promise<void> {
 		if (this.initialized || typeof navigator === 'undefined') return;
 		this.initialized = true;
+		await this.connectWebMidi();
+	}
 
+	async reconnect(): Promise<void> {
+		if (typeof navigator === 'undefined') return;
+		this.status = 'initializing';
+		this.statusDetail = 'Reconnecting Web MIDI...';
+		await this.connectWebMidi();
+	}
+
+	private async connectWebMidi(): Promise<void> {
 		if (typeof navigator.requestMIDIAccess !== 'function') {
 			this.status = 'unavailable';
 			this.statusDetail = 'MIDI unavailable · Click keys to play';
@@ -83,7 +106,9 @@ class MidiStore {
 		}
 
 		try {
-			await WebMidi.enable();
+			if (!WebMidi.enabled) {
+				await WebMidi.enable();
+			}
 			this.status = 'ready';
 			this.refreshDevices();
 
@@ -91,6 +116,8 @@ class MidiStore {
 				captureConfig.mouseLatch = false;
 			}
 
+			WebMidi.removeListener('connected', this.handlePortChange);
+			WebMidi.removeListener('disconnected', this.handlePortChange);
 			WebMidi.addListener('connected', this.handlePortChange);
 			WebMidi.addListener('disconnected', this.handlePortChange);
 		} catch {
@@ -190,6 +217,7 @@ class MidiStore {
 			this.noteOff(e.note.number, 'midi');
 			return;
 		}
+		// Preserve natural incoming hardware MIDI velocity
 		this.noteOn(e.note.number, velocity, 'midi');
 	};
 
@@ -207,7 +235,12 @@ class MidiStore {
 		this.onControlChange(e.controller.number, rawVal);
 	};
 
-	noteOn(rawMidi: number, velocity = 96, source: 'midi' | 'pointer' = 'midi'): void {
+	noteOn(rawMidi: number, velocity?: number, source: 'midi' | 'pointer' = 'midi'): void {
+		const effectiveVel =
+			source === 'pointer'
+				? preferences.outputVelocity
+				: (velocity ?? preferences.outputVelocity);
+
 		// Mouse Latch toggle in held mode: clicking an already-held key releases it
 		if (source === 'pointer' && captureConfig.mouseLatch && captureConfig.mode === 'held') {
 			if (rawDown.has(rawMidi)) {
@@ -221,7 +254,7 @@ class MidiStore {
 
 		rawDown.add(rawMidi);
 		sustained.delete(rawMidi);
-		audioEngine.noteOn(rawMidi, velocity);
+		audioEngine.noteOn(rawMidi, effectiveVel);
 
 		if (captureConfig.mode === 'held') {
 			this.evaluateHeldMatch();
@@ -283,29 +316,31 @@ class MidiStore {
 	private evaluateHeldMatch(): void {
 		if (this.matchLocked || !this.targetProvider || !this.onMatchHandler) return;
 		const target = this.targetProvider();
-		if (!target || target.size === 0) return;
+		if (!target || target.alternatives.length === 0) return;
 
-		if (isExactChordMatch(this.liveWrappedNotes, target)) {
+		const matched = isStepMatch(this.liveWrappedNotes, target.alternatives, target.policy);
+		if (matched) {
 			this.recentHits.clear();
-			this.onMatchHandler();
+			this.onMatchHandler(matched);
 		}
 	}
 
 	private evaluateWindow(rawMidi: number): void {
 		if (this.matchLocked || !this.targetProvider || !this.onMatchHandler) return;
 		const target = this.targetProvider();
-		if (!target || target.size === 0) return;
+		if (!target || target.alternatives.length === 0) return;
 
 		const wrapped = wrapMidi(rawMidi, this.activeMinMidi, this.activeMaxMidi);
-		const matched = evaluateWindowMatch(
+		const matched = evaluateWindowStepMatch(
 			this.recentHits,
 			wrapped,
-			target,
+			target.alternatives,
+			target.policy,
 			performance.now(),
 			captureConfig.windowMs
 		);
 		if (matched) {
-			this.onMatchHandler();
+			this.onMatchHandler(matched);
 		}
 	}
 }

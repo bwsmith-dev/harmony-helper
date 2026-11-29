@@ -1,3 +1,8 @@
+---
+title: Four Core Seventh Chord Qualities on C
+tags: [seventh-chords, qualities, beginner]
+---
+
 # Four Core Seventh Chord Qualities on C
 
 Almost every jazz standard and modern harmonic progression is built from four essential seventh-chord qualities. By keeping the root fixed on **C**, you can hear how lowering one tone at a time transforms the color of the chord:

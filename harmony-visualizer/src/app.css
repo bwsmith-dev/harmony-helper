@@ -2,6 +2,7 @@
 
 :root {
 	--paper-bg: #faf7f0;
+	--paper-blush: #f7efe8;
 	--card-bg: #fffdf8;
 	--card-muted: #f3efe4;
 	--ink: #1c1917;
@@ -9,12 +10,19 @@
 	--border-ink: #292524;
 	--border-soft: #d6d0c4;
 
+	/* Her-inspired warm scarlet/coral primary accent */
+	--accent-scarlet: #d9463e;
+	--accent-scarlet-hover: #be3730;
+	--accent-scarlet-soft: #fde8e5;
+
+	/* Semantic harmony states */
 	--target-fg: #ea580c;
 	--target-bg: #ffedd5;
 	--live-fg: #2563eb;
 	--live-bg: #dbeafe;
 	--match-fg: #15803d;
 	--match-bg: #dcfce7;
+	--scale-ink: #78716c;
 
 	--font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
 	--font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -32,7 +40,7 @@
 	}
 
 	body {
-		background-image: radial-gradient(rgba(28, 25, 23, 0.04) 1px, transparent 1px);
+		background-image: radial-gradient(rgba(28, 25, 23, 0.045) 1px, transparent 1px);
 		background-size: 20px 20px;
 	}
 }
@@ -49,6 +57,7 @@
 	font-family: var(--font-mono);
 }
 
+/* Clean mode cards: crisp ink borders, flat hard offset shadow (no blur) */
 .card-active {
 	background-color: var(--card-bg);
 	border: 2px solid var(--ink);
@@ -64,6 +73,19 @@
 
 .card-inactive:hover {
 	border-color: var(--ink);
+}
+
+/* Sketchy mode overrides: hand-drawn roughjs SVG supplies the frame */
+:root[data-ui-style='sketchy'] .card-sketchy-active {
+	background-color: var(--card-bg);
+	border: 1.5px solid transparent;
+	box-shadow: 4px 4px 0px rgba(28, 25, 23, 0.14);
+}
+
+:root[data-ui-style='sketchy'] .card-sketchy-inactive {
+	background-color: var(--card-muted);
+	border: 1.5px solid transparent;
+	box-shadow: none;
 }
 
 /* Editorial Markdown Prose */
@@ -170,8 +192,8 @@
 }
 
 .prose-editorial blockquote {
-	border-left: 3px solid var(--ink);
-	background-color: var(--card-muted);
+	border-left: 3px solid var(--accent-scarlet);
+	background-color: var(--paper-blush);
 	padding: 0.65rem 1rem;
 	margin: 1rem 0;
 	color: var(--ink-muted);

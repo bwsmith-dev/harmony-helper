@@ -1,3 +1,8 @@
+---
+title: The Classic ii–V–I Cadence in C Major
+tags: [ii-V-I, cadence, beginner]
+---
+
 # The Classic ii–V–I Cadence in C Major
 
 The **ii–V–I progression** is the harmonic backbone of jazz, pop, and tonal composition. In the key of **C major**, it moves smoothly from predominant tension (`Dm7`), through dominant pull (`G7`), to tonic resolution (`Cmaj7`).
@@ -17,6 +22,7 @@ Click **Play Demo** to hear all three chords in sequence and watch the blue keys
 title: Full ii–V–I Demonstration
 range: C3-B4
 tempo: 84
+scale: C major
 tutor: Dm7 | G7 | Cmaj7
 ```
 
@@ -24,12 +30,13 @@ tutor: Dm7 | G7 | Cmaj7
 
 ## 2. Call & Response: Resolve the Cadence
 
-Listen to the **ii–V** setup (`Dm7 → G7`), then play the **Cmaj7** resolution yourself (`C3 · E3 · G3 · B3`).
+Click **Play Demo** to hear the **ii–V** setup (`Dm7 → G7`). Once the demo finishes, the target chord unlocks so you can play the **Cmaj7** resolution yourself (`C3 · E3 · G3 · B3`).
 
 ```chordbook
 title: Resolve the ii–V to I
 range: C3-B4
 tempo: 84
+scale: C major
 tutor: Dm7 | G7
 user: Cmaj7
 ```
@@ -44,5 +51,6 @@ Now play all three chords in order. Each chord highlights in **orange** until ev
 title: Complete ii–V–I Drill
 range: C3-B4
 tempo: 90
+scale: C major
 user: Dm7 | G7 | Cmaj7
 ```
