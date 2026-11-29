@@ -8,12 +8,14 @@
 	} from '#lib/engine/music.ts';
 	import type { UIStyle } from '#lib/types.ts';
 	import { roughRectPaths } from '#lib/utils/rough.ts';
+	import { resolveScaleTheme } from '#lib/utils/scaleTheme.ts';
 
 	interface Props {
 		targetNotes: ReadonlySet<number>;
 		liveNotes: ReadonlySet<number>;
 		matchedFlashNotes?: ReadonlySet<number>;
 		scalePitchClasses?: ReadonlySet<number>;
+		scaleName?: string | null;
 		rootPitchClass?: number | null;
 		minMidi?: number;
 		uiStyle?: UIStyle;
@@ -27,6 +29,7 @@
 		liveNotes,
 		matchedFlashNotes = new Set<number>(),
 		scalePitchClasses = new Set<number>(),
+		scaleName = null,
 		rootPitchClass = null,
 		minMidi = DEFAULT_MIN_MIDI,
 		uiStyle = 'sketchy',
@@ -61,7 +64,9 @@
 	};
 
 	const WHITE_PCS = new Set([0, 2, 4, 5, 7, 9, 11]);
-	const hatchPatternId = $derived(`scale-hatch-${cardSeed}-${minMidi}`);
+	const scaleTheme = $derived(resolveScaleTheme(scaleName));
+	const whiteHatchPatternId = $derived(`scale-hatch-w-${cardSeed}-${minMidi}-${scaleTheme.id}`);
+	const blackHatchPatternId = $derived(`scale-hatch-b-${cardSeed}-${minMidi}-${scaleTheme.id}`);
 
 	const keys = $derived.by(() => {
 		const whites: KeyGeom[] = [];
@@ -191,15 +196,40 @@
 	aria-label="Two-octave piano keyboard"
 >
 	<defs>
-		<!-- Subtle diagonal hatch for Layer 2 (Scale Context Overlay) -->
+		<!-- Layer 2 (Scale Context Overlay): visible yet balanced diagonal hatch for white & black keys -->
 		<pattern
-			id={hatchPatternId}
+			id={whiteHatchPatternId}
+			width="8"
+			height="8"
+			patternUnits="userSpaceOnUse"
+			patternTransform="rotate(45)"
+		>
+			<line
+				x1="0"
+				y1="0"
+				x2="0"
+				y2="8"
+				stroke={scaleTheme.whiteStroke}
+				stroke-width="2.1"
+				stroke-opacity={scaleTheme.whiteHatchOpacity}
+			/>
+		</pattern>
+		<pattern
+			id={blackHatchPatternId}
 			width="7"
 			height="7"
 			patternUnits="userSpaceOnUse"
 			patternTransform="rotate(45)"
 		>
-			<line x1="0" y1="0" x2="0" y2="7" stroke="#78716C" stroke-width="1.35" stroke-opacity="0.26" />
+			<line
+				x1="0"
+				y1="0"
+				x2="0"
+				y2="7"
+				stroke={scaleTheme.blackStroke}
+				stroke-width="1.9"
+				stroke-opacity={scaleTheme.blackHatchOpacity}
+			/>
 		</pattern>
 	</defs>
 
@@ -224,7 +254,7 @@
 				stroke-width={uiStyle === 'clean' ? 1.5 : 0}
 			/>
 
-			<!-- Layer 2: Scale hatch on neutral keys + corner dot on all scale keys -->
+			<!-- Layer 2: Scale soft tint + diagonal hatch on neutral keys + corner dot on all scale keys -->
 			{#if inScale}
 				{#if state === 'idle'}
 					<rect
@@ -233,15 +263,24 @@
 						width={key.width - 4}
 						height={key.height - 2}
 						rx="2"
-						fill="url(#{hatchPatternId})"
+						fill={scaleTheme.whiteStroke}
+						fill-opacity={scaleTheme.whiteTintOpacity}
+					/>
+					<rect
+						x={key.x + 2}
+						y="3"
+						width={key.width - 4}
+						height={key.height - 2}
+						rx="2"
+						fill="url(#{whiteHatchPatternId})"
 					/>
 				{/if}
 				<circle
 					cx={key.x + key.width - 9}
 					cy="167"
-					r="2.6"
-					fill={state === 'idle' ? '#78716C' : '#FFFDF8'}
-					fill-opacity={state === 'idle' ? 0.65 : 0.88}
+					r={state === 'idle' ? 3.2 : 2.8}
+					fill={state === 'idle' ? scaleTheme.whiteStroke : '#FFFDF8'}
+					fill-opacity={state === 'idle' ? 0.9 : 0.92}
 				/>
 			{/if}
 
@@ -361,14 +400,33 @@
 				stroke-width={uiStyle === 'clean' ? 1.5 : 0}
 			/>
 
-			<!-- Layer 2: Scale indicator dot on black keys -->
+			<!-- Layer 2: Scale hatch + top indicator dot on black keys -->
 			{#if inScale}
+				{#if state === 'idle'}
+					<rect
+						x={key.x + 1.5}
+						y="3"
+						width={key.width - 3}
+						height={key.height - 2}
+						rx="2"
+						fill={scaleTheme.blackStroke}
+						fill-opacity={scaleTheme.blackTintOpacity}
+					/>
+					<rect
+						x={key.x + 1.5}
+						y="3"
+						width={key.width - 3}
+						height={key.height - 2}
+						rx="2"
+						fill="url(#{blackHatchPatternId})"
+					/>
+				{/if}
 				<circle
 					cx={key.x + key.width / 2}
 					cy="16"
-					r="2.6"
-					fill="#FAF7F0"
-					fill-opacity={state === 'idle' ? 0.6 : 0.92}
+					r={state === 'idle' ? 3.2 : 2.8}
+					fill={state === 'idle' ? scaleTheme.blackStroke : '#FAF7F0'}
+					fill-opacity={state === 'idle' ? 0.92 : 0.94}
 				/>
 			{/if}
 

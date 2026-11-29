@@ -8,6 +8,7 @@
 	import { worksheetStore } from '#lib/engine/worksheet.svelte.ts';
 	import type { ChordbookSpec, UserChordStep } from '#lib/types.ts';
 	import { hashSeed, roughRectPaths } from '#lib/utils/rough.ts';
+	import { resolveScaleTheme } from '#lib/utils/scaleTheme.ts';
 
 	interface Props {
 		index: number;
@@ -190,6 +191,18 @@
 		if (!spec.ok || !spec.scale) return new Set();
 		return new Set(spec.scale.pitchClasses);
 	});
+
+	const scaleTheme = $derived(
+		spec.ok && spec.scale ? resolveScaleTheme(spec.scale.name) : null
+	);
+
+	const scaleBadgeColor = $derived(
+		scaleTheme
+			? preferences.theme === 'dark'
+				? scaleTheme.blackStroke
+				: scaleTheme.whiteStroke
+			: null
+	);
 
 	const cardSeedNumber = $derived(hashSeed(`card-frame-${effectiveKey}`));
 
@@ -378,10 +391,16 @@
 						Any Inversion
 					</span>
 				{/if}
-				{#if spec.scale}
+				{#if spec.scale && scaleBadgeColor}
 					<span
-						class="font-ui text-[11px] font-medium px-1.5 py-0.5 rounded border border-[var(--border-soft)] bg-[var(--paper-bg)] text-[var(--ink-muted)]"
+						class="inline-flex items-center gap-1.5 font-ui text-[11px] font-medium px-2 py-0.5 rounded border bg-[var(--paper-bg)] text-[var(--ink)]"
+						style="border-color: {scaleBadgeColor};"
 					>
+						<span
+							class="w-2.5 h-2.5 rounded-[2px] border shrink-0"
+							style="border-color: {scaleBadgeColor}; background: repeating-linear-gradient(-45deg, {scaleBadgeColor} 0 1.5px, transparent 1.5px 4px);"
+							aria-hidden="true"
+						></span>
 						Scale: {formatChordLabel(spec.scale.name)}
 					</span>
 				{/if}
@@ -591,6 +610,7 @@
 				{liveNotes}
 				{matchedFlashNotes}
 				{scalePitchClasses}
+				scaleName={spec.scale?.name ?? null}
 				{rootPitchClass}
 				minMidi={spec.minMidi}
 				{uiStyle}
@@ -623,9 +643,12 @@
 					<span class="w-2.5 h-2.5 rounded-full border-2 border-[var(--border-ink)] bg-transparent"></span>
 					Root
 				</span>
-				{#if spec.scale}
+				{#if spec.scale && scaleBadgeColor}
 					<span class="inline-flex items-center gap-1.5">
-						<span class="w-2 h-2 rounded-full bg-[var(--scale-ink)]"></span>
+						<span
+							class="w-3 h-3 rounded-[2px] border shrink-0"
+							style="border-color: {scaleBadgeColor}; background: repeating-linear-gradient(-45deg, {scaleBadgeColor} 0 1.5px, transparent 1.5px 4px);"
+						></span>
 						In Scale
 					</span>
 				{/if}

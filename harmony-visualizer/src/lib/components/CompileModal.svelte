@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { UIMessage } from 'ai';
 	import { aiUsageStore } from '#lib/engine/aiUsage.svelte.ts';
 	import { chatStore } from '#lib/engine/chats.svelte.ts';
@@ -37,13 +38,15 @@
 	}
 
 	$effect(() => {
-		if (open) {
-			title = chatStore.activeTitle || 'Harmony Lesson';
+		if (!open) return;
+		untrack(() => {
+			const initialTitle = chatStore.activeTitle || 'Harmony Lesson';
+			title = initialTitle;
 			selectedFolder =
 				libraryStore.selectedFolder || libraryStore.folderPaths[0] || 'Tutor Lessons';
 			useNewFolder = false;
 			customFolder = '';
-			filename = slugify(title);
+			filename = slugify(initialTitle);
 			filenameEdited = false;
 			stage = 'idle';
 			statusText = '';
@@ -51,7 +54,7 @@
 			validationWarnings = [];
 			repaired = false;
 			savedRelPath = null;
-		}
+		});
 	});
 
 	function handleTitleInput(e: Event) {
